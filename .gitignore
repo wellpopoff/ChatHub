@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.venv-*/
+venv/
+
+# Сборка и артефакты (публикуются через GitHub Releases, см. docs/GITHUB_RELEASE.md)
+/build/
+/dist/
+build_*.log
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Крупные бинарные ассеты кодеков (в git не хранятся, см. docs/GITHUB_RELEASE.md)
+/installers/macos/codecs/*.tar.xz
+/installers/windows/codecs/*.zip
+/installers/linux/ffmpeg/*.so*
+
+# macOS / Windows / IDE
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.xcuserstate

@@ -1,0 +1,148 @@
+# Публикация Chat Hub на GitHub
+
+Репозиторий подготовлен для GitHub: в git хранятся только исходники,
+документация и скрипты. Тяжёлые бинарные файлы исключены через `.gitignore` и
+публикуются в **GitHub Releases** (лимит GitHub — 100 МБ на файл, поэтому
+хранить их в обычном git нельзя).
+
+## Что в git, а что в Releases
+
+| Файл / каталог | В git | Где публиковать |
+|---|---|---|
+| `src/`, `docs/`, `assets/`, `installers/` (скрипты и README) | да | — |
+| `README.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | да | — |
+| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.1` |
+| `build/`, `build_macos.log`, `.venv*`, `__pycache__/` | нет | не публиковать |
+| `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ) | нет | Release `v1.3.1` |
+| `installers/windows/codecs/qt672-codecs.zip` (88 МБ) | нет | Release `v1.3.1` |
+| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.1-linux-ffmpeg.tar.gz` в Release `v1.3.1` |
+
+В репозитории остаются README кодеков и исходный код; при чистом клоне
+бинарные ассеты нужно скачать из Release и положить на место (см. ниже).
+
+## Первая публикация репозитория
+
+Локальный git-репозиторий уже инициализирован, ветка `main`, первый коммит
+сделан. Создайте удалённый репозиторий и отправьте ветку:
+
+```bash
+cd ChatHub
+git status
+gh repo create ChatHub --public --source=. --remote=origin --push
+```
+
+Если репозиторий уже создан вручную:
+
+```bash
+git remote add origin https://github.com/<USER>/ChatHub.git
+git push -u origin main
+```
+
+Не добавляйте в git `dist/`, `build/`, `.venv*`, логи, `UserData` и
+бинарные ассеты кодеков. Проверка перед push:
+
+```bash
+git status --short
+git ls-files -z | xargs -0 du -h | sort -h | tail -20
+git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK: лишнего нет"
+```
+
+## Создание релиза `v1.3.1`
+
+1. Убедитесь, что сборки в `dist/` актуальны и их контрольные суммы совпадают:
+
+   ```bash
+   (cd dist && for f in *.sha256; do shasum -a 256 -c "$f"; done)
+   ```
+
+   Файлы `dist/ChatHubSetup.exe.sha256` и
+   `dist/chathub-1.3.1-windows.zip.sha256`, созданные на Windows, могут иметь
+   перевод строк CRLF — тогда проверяйте хеши вручную или через Git Bash.
+
+2. Соберите архив ffmpeg для сборки Linux-пакета (в git он не входит):
+
+   ```bash
+   tar -czf "dist/chathub-1.3.1-linux-ffmpeg.tar.gz" -C installers/linux ffmpeg
+   ```
+
+3. Создайте релиз со своими заметками и прикрепите файлы:
+
+   ```bash
+   gh release create v1.3.1 \
+     "dist/chathub-1.3.1-linux-installer.run" \
+     "dist/chathub-1.3.1-linux-installer.run.sha256" \
+     "dist/ChatHubSetup.exe" \
+     "dist/ChatHubSetup.exe.sha256" \
+     "dist/chathub-1.3.1-windows.zip" \
+     "dist/chathub-1.3.1-windows.zip.sha256" \
+     "dist/ChatHub-macOS-arm64.dmg" \
+     "dist/ChatHub-macOS-arm64.dmg.sha256" \
+     "dist/chathub-1.3.1-linux-ffmpeg.tar.gz" \
+     "installers/windows/codecs/qt672-codecs.zip" \
+     "installers/macos/codecs/qt672-macos-codecs.tar.xz" \
+     --title "Chat Hub 1.3.1" \
+     --notes-file docs/releases/1.3.1.md
+   ```
+
+   `dist/Chat Hub.app` и `dist/Chat Hub Setup.app` отдельно прикреплять не
+   нужно: оба уже внутри `ChatHub-macOS-arm64.dmg`.
+
+4. Проверьте страницу релиза в браузере: все файлы доступны, размеры
+   совпадают, описание отображается.
+
+## Сборка из чистого клона
+
+После `git clone` в репозитории нет `dist/`, `ffmpeg/*.so*` и архивов
+кодеков. Скачайте ассеты релиза и разместите их:
+
+```bash
+gh release download v1.3.1 -R <USER>/ChatHub \
+  -p "qt672-codecs.zip" \
+  -p "qt672-macos-codecs.tar.xz" \
+  -p "chathub-1.3.1-linux-ffmpeg.tar.gz" -D /tmp/chathub-assets
+
+cp /tmp/chathub-assets/qt672-codecs.zip installers/windows/codecs/
+cp /tmp/chathub-assets/qt672-macos-codecs.tar.xz installers/macos/codecs/
+tar -xzf /tmp/chathub-assets/chathub-1.3.1-linux-ffmpeg.tar.gz -C installers/linux
+```
+
+Либо скачайте файлы вручную со страницы **Releases** и положите:
+
+- `installers/windows/codecs/qt672-codecs.zip` (SHA-256
+  `0e10aa4710145a138f2c1dc48baad874843a47a1eb6909519d32f277cc00bd12`);
+- `installers/macos/codecs/qt672-macos-codecs.tar.xz` (SHA-256
+  `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`);
+- `installers/linux/ffmpeg/` — распакованный каталог `ffmpeg` из архива
+  `chathub-1.3.1-linux-ffmpeg.tar.gz`.
+
+После этого работают инструкции `docs/BUILD_LINUX.md`,
+`docs/BUILD_WINDOWS.md`, `docs/BUILD_MACOS.md`.
+
+Для macOS-сборки в облачной/синхронизируемой папке вынесите окружение:
+
+```bash
+CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
+  bash installers/macos/build_macos.command
+```
+
+## Рекомендуемые настройки репозитория на GitHub
+
+- **Description:** `Chat Hub — Яндекс Телемост и MAX в одном окне (Linux, Windows, macOS)`.
+- **Topics:** `python`, `qt`, `qtwebengine`, `pyside6`, `pyqt6`, `linux`, `windows`, `macos`, `telemost`, `max`.
+- Включите **Private vulnerability reporting** (Security → Advisories), чтобы
+  работал [SECURITY.md](../SECURITY.md).
+- Не включайте GitHub Actions с секретами, если в них нет необходимости;
+  в репозитории достаточно базового workflow проверки синтаксиса
+  `.github/workflows/ci.yml`.
+
+## SHA-256 артефактов 1.3.1
+
+| Артефакт | SHA-256 |
+|---|---|
+| `ChatHub-macOS-arm64.dmg` | `1d4c5f056b479d4b0f290a841de1c23bc972ccf05e1503031b8595ffef796def` |
+| `ChatHubSetup.exe` | `aaabc8de9384012d7d394c257e20be386f8b9c5569d9c21b4db7b4c2c5985fc6` |
+| `chathub-1.3.1-windows.zip` | `990f58407993e9af0a66228e19ae14c588a1a8e80998bac31ac895516f794dea` |
+| `chathub-1.3.1-linux-installer.run` | `11f77a6d4f54e1ce92adabc9453702cac63ea4be671ecf1b007e8d56408ac2b8` |
+| `qt672-codecs.zip` | `0e10aa4710145a138f2c1dc48baad874843a47a1eb6909519d32f277cc00bd12` |
+| `qt672-macos-codecs.tar.xz` | `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882` |
+| `chathub-1.3.1-linux-ffmpeg.tar.gz` | вычисляется после упаковки (`shasum -a 256 ...`) |
