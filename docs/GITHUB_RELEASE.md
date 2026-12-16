@@ -141,7 +141,7 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 | Артефакт | SHA-256 |
 |---|---|
 | `chathub-1.3.5-linux-installer.run` | `86a5fdcdd7d8e563e182b0e913cae06497995c1f8364eb8803c6ba8ec5f6c287` |
-| `chathub-1.3.5-windows-installer.exe` | `478dadeda0d97c178e3ff9032f09a1e469a7bf71060afed3cda9a2d76f846fcf` |
+| `chathub-1.3.5-windows-installer.exe` | `67686ab0ab9850d3482c479d85d03f54339fac0536fb862d952772d590648aec` |
 | `chathub-1.3.5-windows.zip` | `17b096ab701f38d7455886375ca37ea0c98f6b4375f24204b08d21485f4556eb` |
 | `qt672-codecs.zip` | `0e10aa4710145a138f2c1dc48baad874843a47a1eb6909519d32f277cc00bd12` |
 | `qt672-macos-codecs.tar.xz` | `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882` |

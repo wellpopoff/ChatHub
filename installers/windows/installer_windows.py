@@ -117,7 +117,7 @@ class InstallOptions:
 # ---------------------------------------------------------------------------
 
 def payload_dir() -> Path:
-    """Каталог с ресурсами: sys._MEIPASS у собранного ChatHubSetup.exe."""
+    """Каталог с ресурсами: sys._MEIPASS у собранного установщика."""
     bundle = getattr(sys, "_MEIPASS", None)
     if bundle:
         return Path(bundle)
@@ -835,7 +835,7 @@ class Program {
         }
         if (!File.Exists(pyw)) {
             MessageBox(IntPtr.Zero,
-                "Не найдено портативное окружение runtime\\pythonw.exe.\n\nЗапустите setup_windows.bat или ChatHubSetup.exe.",
+                "Не найдено портативное окружение runtime\\pythonw.exe.\n\nЗапустите setup_windows.bat или установщик Chat Hub.",
                 "Chat Hub", 0x10);
             return;
         }
