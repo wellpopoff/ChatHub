@@ -141,9 +141,10 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 | Артефакт | SHA-256 |
 |---|---|
 | `chathub-1.3.5-linux-installer.run` | `86a5fdcdd7d8e563e182b0e913cae06497995c1f8364eb8803c6ba8ec5f6c287` |
+| `ChatHubSetup.exe` | `0988b042561eba5d276d31050fb44a225e1cbd92db55b573bd10d1524824a1f6` |
+| `chathub-1.3.5-windows.zip` | `2390dd336022d45fe352b7fc0c4caa0d44b1581f7101c4e57b3800541761a9a9` |
 | `qt672-codecs.zip` | `0e10aa4710145a138f2c1dc48baad874843a47a1eb6909519d32f277cc00bd12` |
 | `qt672-macos-codecs.tar.xz` | `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882` |
-| `chathub-1.3.5-linux-ffmpeg.tar.gz` | пересобрать из `installers/linux/ffmpeg` и заполнить |
+| `chathub-1.3.5-linux-ffmpeg.tar.gz` | `6691bb92292b4a7429aacb99c6706cb8fee047da97ebafa6487164eedb5feb59` |
 
-Хеши `ChatHubSetup.exe`, `chathub-1.3.5-windows.zip` и
-`ChatHub-macOS-arm64.dmg` заполняются после пересборки на Windows/macOS.
+Хеш `ChatHub-macOS-arm64.dmg` заполняется после пересборки на macOS.

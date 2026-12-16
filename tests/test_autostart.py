@@ -17,6 +17,10 @@ import autostart  # noqa: E402
 
 
 class AutostartTests(unittest.TestCase):
+    @unittest.skipIf(
+        sys.platform == "win32",
+        "Linux-пути автозагрузки проверяются на POSIX-хосте",
+    )
     def test_linux_enable_disable(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -42,6 +46,10 @@ class AutostartTests(unittest.TestCase):
                 # Повторное выключение не ошибка.
                 autostart.set_enabled(False, app_dir, "linux")
 
+    @unittest.skipIf(
+        sys.platform == "win32",
+        "Linux-пути автозагрузки проверяются на POSIX-хосте",
+    )
     def test_linux_quotes_spaces_and_percent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
