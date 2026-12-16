@@ -26,7 +26,7 @@ def api_base() -> str:
 
 ASSET_NAMES = {
     "linux": "chathub-{version}-linux-installer.run",
-    "windows": "ChatHubSetup.exe",
+    "windows": "chathub-{version}-windows-installer.exe",
     "macos": "ChatHub-macOS-arm64.dmg",
 }
 
@@ -170,7 +170,11 @@ def select_asset(release: dict, platform_name: str | None = None) -> dict | None
         preferred = ASSET_NAMES["linux"].format(version=version)
         patterns = [preferred, "chathub-*-linux-installer.run"]
     elif platform_name == "windows":
-        patterns = [ASSET_NAMES["windows"], "chathub-*-windows-installer.exe"]
+        preferred = ASSET_NAMES["windows"].format(version=version)
+        # Fallback: старые релизы с ChatHubSetup.exe и любые версии с
+        # chathub-<версия>-windows-installer.exe.
+        patterns = [preferred, "ChatHubSetup.exe",
+                    "chathub-*-windows-installer.exe"]
     elif platform_name == "macos":
         patterns = [ASSET_NAMES["macos"], "ChatHub-*.dmg"]
     else:

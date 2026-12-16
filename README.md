@@ -114,11 +114,15 @@
 | Файл | Платформа | Как установить |
 |---|---|---|
 | `chathub-1.3.5-linux-installer.run` | Linux | `chmod +x` и запустить; мастер установит зависимости и предложит режим |
-| `ChatHubSetup.exe` | Windows x64 | Запустить мастер: интеграция в систему или portable |
-| `chathub-1.3.5-windows.zip` | Windows x64 | Распаковать и запустить `setup_windows.bat` (portable) |
+| `chathub-1.3.5-windows-installer.exe` | Windows x64 | Запустить мастер: интеграция в систему или portable. Полностью офлайн — Python/PyQt6/кодеки внутри |
+| `chathub-1.3.5-windows.zip` | Windows x64 | Распаковать и запустить `setup_windows.bat` (portable, без скачивания зависимостей) |
 | `ChatHub-macOS-arm64.dmg` | macOS Apple Silicon | Открыть DMG, перетащить **Chat Hub** в Applications или запустить **Chat Hub Setup** |
 
 Рядом с файлами публикуются контрольные суммы `.sha256`.
+
+Windows-установщик и portable ZIP **не требуют интернета при установке**:
+внутри уже лежат Python 3.12 embeddable, PyQt6/QtWebEngine 6.7.2 и патч
+кодеков H.264/AAC. Имя установщика версионируется так же, как у Linux.
 
 > Сборки не подписаны сертификатами Microsoft или Apple Developer ID:
 > Windows SmartScreen и macOS Gatekeeper могут показать предупреждение.
@@ -136,7 +140,8 @@
 MP4 в MAX и Телемосте без патча не воспроизводится:
 
 - **Linux** — в пакет вшиты библиотеки ffmpeg (`libx264` и др.).
-- **Windows** — `installers/windows/codecs/qt672-codecs.zip` (Qt 6.7.2 Fsu0413).
+- **Windows** — встроен в установщик и portable ZIP (готовый `runtime` с
+  PyQt6 6.7.1 / Qt 6.7.2 и патчем из `installers/windows/codecs/qt672-codecs.zip`).
 - **macOS** — `installers/macos/codecs/qt672-macos-codecs.tar.xz` (Qt 6.7.2
   macOS Universal Fsu0413, `-DFEATURE_webengine_proprietary_codecs=ON`).
 

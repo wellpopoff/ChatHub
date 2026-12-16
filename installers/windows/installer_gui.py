@@ -141,7 +141,7 @@ class GuideDialog(QDialog):
             text = (
                 "# Справка не найдена\n\n"
                 "В установщик не попал `GUIDE.md`. "
-                "Пересоберите ChatHubSetup.exe из корня проекта."
+                "Пересоберите установщик из корня проекта."
             )
         try:
             browser.setMarkdown(text)
@@ -182,12 +182,24 @@ class WelcomePage(QWizardPage):
         logo.setAlignment(Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(logo)
 
+        if core.runtime_bundle_path() is not None:
+            runtime_text = (
+                "Системный Python не требуется: Python 3.12, PyQt6/QtWebEngine "
+                "и кодеки H.264/AAC уже включены в установщик — интернет при "
+                "установке не нужен. Окружение будет распаковано в "
+                "<code>runtime\\</code>."
+            )
+        else:
+            runtime_text = (
+                "Системный Python не требуется: установщик скачает Python 3.12 "
+                "embeddable и PyQt6/QtWebEngine в папку <code>runtime\\</code> "
+                "(нужен интернет)."
+            )
         text = QLabel(
             f"<b>Версия:</b> {version}<br>"
             f"<b>Система:</b> {core.windows_title()}<br>"
             f"<b>Архитектура:</b> {platform.machine()}<br><br>"
-            "Системный Python не требуется: установщик скачает Python 3.12 "
-            "embeddable и PyQt6/QtWebEngine в папку <code>runtime\\</code>.<br><br>"
+            f"{runtime_text}<br><br>"
             "Можно выбрать режим с интеграцией в систему (ярлыки и запись "
             "удаления) или полностью портативный режим."
         )
@@ -274,10 +286,18 @@ class CheckPage(QWizardPage):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setTitle("Проверка системы")
-        self.setSubTitle(
-            "Установщик проверит Windows, PowerShell, интернет, место на "
-            "диске и портативное окружение."
-        )
+        if core.runtime_bundle_path() is not None:
+            subtitle = (
+                "Установщик проверит Windows, PowerShell, место на диске и "
+                "портативное окружение. Зависимости и кодеки уже в "
+                "установщике — интернет не требуется."
+            )
+        else:
+            subtitle = (
+                "Установщик проверит Windows, PowerShell, интернет, место на "
+                "диске и портативное окружение."
+            )
+        self.setSubTitle(subtitle)
         self._deps: list[core.Dependency] = []
         self._worker = None
         self._deps_worker = None
@@ -307,9 +327,15 @@ class CheckPage(QWizardPage):
         self.recheck_button = QPushButton("Проверить снова")
         self.recheck_button.clicked.connect(self.start_check)
         self.deps_button = QPushButton("Подготовить окружение")
-        self.deps_button.setToolTip(
-            "Скачать Python 3.12 и PyQt6/QtWebEngine в выбранный каталог"
-        )
+        if core.runtime_bundle_path() is not None:
+            self.deps_button.setToolTip(
+                "Распаковать встроенные Python 3.12, PyQt6/QtWebEngine и "
+                "кодеки в выбранный каталог (офлайн)"
+            )
+        else:
+            self.deps_button.setToolTip(
+                "Скачать Python 3.12 и PyQt6/QtWebEngine в выбранный каталог"
+            )
         self.deps_button.clicked.connect(self.install_deps)
         row.addWidget(self.recheck_button)
         row.addWidget(self.deps_button)
@@ -712,7 +738,7 @@ def run_wizard(payload_dir: Path, target: Path) -> int:
 
 
 if __name__ == "__main__":
-    # Собранный ChatHubSetup.exe должен поддерживать CLI-режимы
+    # Собранный установщик должен поддерживать CLI-режимы
     # (--check, --auto) так же, как installer_windows.py.
     if len(sys.argv) > 1:
         sys.exit(core.main())

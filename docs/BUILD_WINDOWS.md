@@ -3,19 +3,23 @@
 Актуальная версия: **1.3.5** (см. `VERSION`).
 Сборка выполняется на Windows 10/11 x64.
 
-В 1.3.1 оба артефакта были пересобраны 15.12.2026: `chathub-1.3.1-windows.zip` и
-`ChatHubSetup.exe` (Qt-установщик из `installers\windows\installer_windows.py`
-+ `installer_gui.py`), с патчем кодеков H.264/AAC. Для 1.3.5 их нужно
-пересобрать с новым `VERSION`.
+В 1.3.5 оба артефакта собраны 16.12.2026: `chathub-1.3.5-windows.zip` и
+`chathub-1.3.5-windows-installer.exe` (Qt-установщик из
+`installers\windows\installer_windows.py` + `installer_gui.py`). Оба
+полностью офлайн: внутри уже лежат Python 3.12, PyQt6/QtWebEngine 6.7.2 и
+кодеки H.264/AAC, при установке ничего не скачивается.
 
 ## Что получится
 
 ```
 dist\chathub-<версия>-windows.zip
 dist\chathub-<версия>-windows.zip.sha256
-dist\ChatHubSetup.exe
-dist\ChatHubSetup.exe.sha256
+dist\chathub-<версия>-windows-installer.exe
+dist\chathub-<версия>-windows-installer.exe.sha256
 ```
+
+Имя установщика версионируется так же, как у Linux
+(`chathub-<версия>-linux-installer.run`).
 
 ZIP содержит плоский набор файлов:
 
@@ -35,11 +39,11 @@ chathub-<версия>-windows\
 ├── README_WINDOWS.md
 ├── FUNCTIONALITY.md
 ├── USER_GUIDE.md
-└── codecs\
-    └── qt672-codecs.zip        # патч QtWebEngine с H.264/AAC
+└── runtime.zip                 # Python 3.12 + PyQt6 6.7.1/Qt 6.7.2 + кодеки
 ```
 
-Пользователь распаковывает ZIP и запускает `setup_windows.bat`.
+Пользователь распаковывает ZIP и запускает `setup_windows.bat`: bat
+распаковывает `runtime.zip` в `runtime\` без интернета.
 
 ## Кодеки H.264/AAC
 
@@ -52,10 +56,16 @@ chathub-<версия>-windows\
 Qt 6.7.2 с `-DFEATURE_webengine_proprietary_codecs=ON` (подробности и источник —
 `installers\windows\codecs\README.md`).
 
-Скрипты установки фиксируют версии `PyQt6==6.7.1`, `PyQt6-Qt6==6.7.2`,
-`PyQt6-WebEngine==6.7.0`, `PyQt6-WebEngine-Qt6==6.7.2` и после `pip install`
-распаковывают патч в `runtime\Lib\site-packages\PyQt6\Qt6`, ставя маркер
-`runtime\.chathub-codecs`. Проверка кодеков:
+Сборочный скрипт `installers\windows\build_windows_runtime.py` (обёртка
+`build_windows_runtime.bat`) собирает готовый `build\windows-runtime\runtime.zip`:
+Python 3.12 embeddable, зафиксированные `PyQt6==6.7.1`, `PyQt6-Qt6==6.7.2`,
+`PyQt6-WebEngine==6.7.0`, `PyQt6-WebEngine-Qt6==6.7.2`, затем применяет патч
+кодеков в `runtime\Lib\site-packages\PyQt6\Qt6` и ставит маркер
+`runtime\.chathub-codecs`. Этот архив встраивается в установщик и portable ZIP.
+Скрипты `build_windows_package.bat` и `build_windows_installer.bat` вызывают
+сборку runtime автоматически (кэш пересобирается с `set CHATHUB_REBUILD_RUNTIME=1`).
+
+Проверка кодеков:
 
 ```
 runtime\python.exe -c "..."  # video.canPlayType('video/mp4; codecs=\"avc1.42E01E, mp4a.40.2\"') == 'probably'
@@ -65,13 +75,13 @@ runtime\python.exe -c "..."  # video.canPlayType('video/mp4; codecs=\"avc1.42E01
 
 - Windows 10/11 x64.
 - PowerShell 5.1 (входит в Windows).
-- Интернет для проверки/подписи (сама сборка ZIP офлайн).
+- Python 3.10+ на сборочной машине (например,
+  `winget install --id Python.Python.3.12 --scope user`).
+- Интернет на сборочной машине: сборка `runtime.zip` скачивает Python
+  embeddable и колёса PyQt6 (на целевом ПК интернет не нужен).
 - Для подписи: Windows SDK (`signtool.exe`) и сертификат Authenticode.
 
-Системный Python на сборочной машине **не нужен** для portable ZIP:
-`setup_windows.bat` скачивает Python 3.12 embeddable и PyQt6/PyQt6-WebEngine
-в `runtime\`. Для сборки Qt-установщика `ChatHubSetup.exe` нужен Python 3.12
-(например, `winget install --id Python.Python.3.12 --scope user`).
+Системный Python на целевом ПК не нужен — всё окружение встроено в `runtime.zip`.
 
 ## Сборка portable ZIP
 
@@ -85,10 +95,11 @@ installers\windows\build_windows_package.bat
 
 1. Определяет корень проекта (`..\..` от `installers\windows`).
 2. Читает `VERSION`.
-3. Проверяет наличие `src\app.py`, `src\ui_kde.py`, `src\ui_desktop.py`,
-   `assets\chathub.png`, `assets\chathub.ico`, скриптов установки и docs.
-4. Собирает плоский каталог `dist\chathub-<версия>-windows\`.
-5. Упаковывает его в ZIP с верхней папкой и пишет `.sha256`.
+3. Собирает (или переиспользует) офлайн-`build\windows-runtime\runtime.zip`.
+4. Проверяет наличие `src\app.py`, `src\ui_kde.py`, `src\ui_desktop.py`,
+   `src\updater.py`, `src\autostart.py`, `assets\*`, скриптов установки и docs.
+5. Собирает плоский каталог `dist\chathub-<версия>-windows\` (включая `runtime.zip`).
+6. Упаковывает его в ZIP с верхней папкой и пишет `.sha256`.
 
 ## Сборка Qt-установщика
 
@@ -98,24 +109,27 @@ installers\windows\build_windows_installer.bat
 
 Скрипт:
 
-1. Находит Python 3.12 (winget-установка или `python` в PATH).
-2. Создаёт временное окружение `%TEMP%\chathub-build-venv` и ставит
+1. Находит Python 3.12+ (winget-установка или `python` в PATH).
+2. Готовит офлайн-`build\windows-runtime\runtime.zip` (если ещё нет).
+3. Создаёт временное окружение `%TEMP%\chathub-build-venv` и ставит
    PyQt6 + PyInstaller (в папку проекта ничего не пишется).
-3. Собирает `dist\ChatHubSetup.exe` (PyInstaller onefile, windowed).
-   Внутрь попадают `src`, `assets`, `docs`, `installers\windows`,
-   `VERSION`, поэтому установщик работает без исходников рядом.
-4. Пишет `dist\ChatHubSetup.exe.sha256`.
+4. Собирает `dist\chathub-<версия>-windows-installer.exe` (PyInstaller
+   onefile, windowed). Внутрь попадают `src`, `assets`, `docs`, скрипты
+   установки, `VERSION` и `runtime\runtime.zip` (~177 МБ).
+5. Пишет `dist\chathub-<версия>-windows-installer.exe.sha256`.
 
-Результат: один файл ~35 МБ. Системный Python на целевой машине не нужен.
+Результат 1.3.5: ~220 МБ, полностью офлайн. Системный Python на целевом ПК не
+нужен, интернет при установке не используется.
 Проверка CLI без графического интерфейса:
 
 ```bat
-dist\ChatHubSetup.exe --check --dir "%LOCALAPPDATA%\ChatHub"
-dist\ChatHubSetup.exe --auto --install-deps --dir "%TEMP%\chathub-test" --no-run
+dist\chathub-1.3.5-windows-installer.exe --check --dir "%LOCALAPPDATA%\ChatHub"
+dist\chathub-1.3.5-windows-installer.exe --auto --dir "%TEMP%\chathub-test" --portable --no-run
 ```
 
 `--check` возвращает 0, если обязательные компоненты готовы, и 2, если
-не хватает runtime/Python/PyQt6.
+не хватает runtime. При наличии встроенного `runtime.zip` `--auto` сам
+распаковывает окружение (без `--install-deps` и без сети).
 
 ## Кодеки видео (обязательно)
 
@@ -171,7 +185,8 @@ runtime\python.exe app.py --codec-check
 Рекомендуется подписывать:
 
 - `setup_windows.bat` не подписывается;
-- `ChatHub.exe`, `chathub-<версия>-windows.zip` (или установщик `.exe`).
+- `ChatHub.exe`, `chathub-<версия>-windows.zip` и
+  `chathub-<версия>-windows-installer.exe`.
 
 Пример:
 
@@ -184,7 +199,7 @@ signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
 
 ## Режимы установки
 
-`ChatHubSetup.exe` предлагает:
+`chathub-<версия>-windows-installer.exe` предлагает:
 
 - **С интеграцией в систему** — ярлыки на Рабочем столе и в меню Пуск,
   запись удаления в `HKCU\...\Uninstall\ChatHub`, каталог по умолчанию
@@ -200,11 +215,14 @@ signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
 ## Qt-установщик: фактическая реализация
 
 - `installers/windows/installer_windows.py` — ядро, проверки, установка
-  зависимостей, ярлыки, реестр, профили, CLI.
+  зависимостей из `runtime.zip` (fallback — онлайн для сборки из исходников),
+  ярлыки, реестр, профили, CLI.
 - `installers/windows/installer_gui.py` — мастер PyQt6 (QWizard).
+- `installers/windows/build_windows_runtime.py` + `.bat` — сборка
+  офлайн-архива `build/windows-runtime/runtime.zip`.
 - `installers/windows/uninstall_windows.ps1` и `.bat` — удаление.
 - `installers/windows/build_windows_installer.bat` — сборка
-  `ChatHubSetup.exe`.
+  `chathub-<версия>-windows-installer.exe`.
 
 Подробности — `docs/INSTALLER_WINDOWS.md`.
 

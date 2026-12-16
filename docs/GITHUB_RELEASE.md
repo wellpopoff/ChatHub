@@ -55,7 +55,7 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
    (cd dist && for f in *.sha256; do shasum -a 256 -c "$f"; done)
    ```
 
-   Файлы `dist/ChatHubSetup.exe.sha256` и
+   Файлы `dist/chathub-1.3.5-windows-installer.exe.sha256` и
    `dist/chathub-1.3.5-windows.zip.sha256`, созданные на Windows, могут иметь
    перевод строк CRLF — тогда проверяйте хеши вручную или через Git Bash.
 
@@ -71,8 +71,8 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
    gh release create v1.3.5 \
      "dist/chathub-1.3.5-linux-installer.run" \
      "dist/chathub-1.3.5-linux-installer.run.sha256" \
-     "dist/ChatHubSetup.exe" \
-     "dist/ChatHubSetup.exe.sha256" \
+     "dist/chathub-1.3.5-windows-installer.exe" \
+     "dist/chathub-1.3.5-windows-installer.exe.sha256" \
      "dist/chathub-1.3.5-windows.zip" \
      "dist/chathub-1.3.5-windows.zip.sha256" \
      "dist/ChatHub-macOS-arm64.dmg" \
@@ -141,10 +141,12 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 | Артефакт | SHA-256 |
 |---|---|
 | `chathub-1.3.5-linux-installer.run` | `86a5fdcdd7d8e563e182b0e913cae06497995c1f8364eb8803c6ba8ec5f6c287` |
-| `ChatHubSetup.exe` | `0988b042561eba5d276d31050fb44a225e1cbd92db55b573bd10d1524824a1f6` |
-| `chathub-1.3.5-windows.zip` | `2390dd336022d45fe352b7fc0c4caa0d44b1581f7101c4e57b3800541761a9a9` |
+| `chathub-1.3.5-windows-installer.exe` | `478dadeda0d97c178e3ff9032f09a1e469a7bf71060afed3cda9a2d76f846fcf` |
+| `chathub-1.3.5-windows.zip` | `17b096ab701f38d7455886375ca37ea0c98f6b4375f24204b08d21485f4556eb` |
 | `qt672-codecs.zip` | `0e10aa4710145a138f2c1dc48baad874843a47a1eb6909519d32f277cc00bd12` |
 | `qt672-macos-codecs.tar.xz` | `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882` |
 | `chathub-1.3.5-linux-ffmpeg.tar.gz` | `6691bb92292b4a7429aacb99c6706cb8fee047da97ebafa6487164eedb5feb59` |
 
-Хеш `ChatHub-macOS-arm64.dmg` заполняется после пересборки на macOS.
+Windows-установщик и ZIP полностью офлайн: внутри `runtime.zip` с Python 3.12,
+PyQt6/QtWebEngine 6.7.2 и кодеками H.264/AAC. Хеш `ChatHub-macOS-arm64.dmg`
+заполняется после пересборки на macOS.

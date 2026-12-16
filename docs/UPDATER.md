@@ -31,7 +31,7 @@ GET https://api.github.com/repos/wellpopoff/ChatHub/releases/latest
 | ОС | Asset |
 |---|---|
 | Linux | `chathub-<версия>-linux-installer.run` |
-| Windows | `ChatHubSetup.exe` |
+| Windows | `chathub-<версия>-windows-installer.exe` (fallback: `ChatHubSetup.exe`) |
 | macOS | `ChatHub-macOS-arm64.dmg` |
 
 Для проверки целостности используется SHA-256:
@@ -70,10 +70,11 @@ updates/skipped_version
   `bash <asset>.run --auto --dir < app_dir > --no-run` (для portable
   добавляется `--portable`), затем `run_linux.sh`. `UserData`, `config` и
   `ffmpeg/` сохраняются.
-- **Windows:** скачивается `ChatHubSetup.exe`; helper ждёт завершения
+- **Windows:** скачивается `chathub-<версия>-windows-installer.exe` (старые
+  релизы с `ChatHubSetup.exe` тоже поддерживаются); helper ждёт завершения
   процесса, запускает `--auto --dir <app_dir> --no-run [--portable]` и
-  `start_windows.bat`. `runtime\`, `UserData`, `config` обновляются
-  установщиком.
+  `start_windows.bat`. Установщик офлайн, распаковывает встроенный runtime;
+  `UserData`, `config` сохраняются.
 - **macOS:** скачивается DMG; helper монтирует его, заменяет текущий
   `Chat Hub.app` через `ditto` (с откатом при ошибке), снимает quarantine,
   запускает приложение. `~/Library/Application Support/ChatHub` и

@@ -13,9 +13,10 @@ Chat Hub — кросс-платформенное десктопное прил
 
 ## 1. Поддерживаемые платформы
 
-- **Windows 10/11** — портативная сборка: `setup_windows.bat` скачивает
-  Python embeddable и PyQt6/QtWebEngine в папку `runtime\`; системный Python
-  не нужен.
+- **Windows 10/11** — портативная офлайн-сборка: `setup_windows.bat`
+  распаковывает встроенный `runtime.zip` (Python 3.12, PyQt6/QtWebEngine и
+  кодеки H.264/AAC) в папку `runtime\`; системный Python и интернет для
+  установки не нужны.
 - **Linux (Kubuntu/Ubuntu, Fedora KDE и совместимые)** — нативный интерфейс
   KDE Plasma 6 на системном PySide6; установка через `install_linux.sh`.
 - **macOS (Apple Silicon)** — нативный интерфейс, сборка `.app`/`.dmg` через
@@ -420,19 +421,19 @@ checkable-действия в меню «Настройки безопаснос
 
 ### Windows
 
-- `setup_windows.bat` (portable):
-  - проверяет, есть ли уже рабочая среда в `runtime\`;
-  - скачивает Python 3.12 embeddable с python.org;
-  - распаковывает его в `runtime\` и включает `import site` в `python312._pth`;
-  - ставит pip через `get-pip.py`;
-  - ставит PyQt6 и PyQt6-WebEngine в `runtime\Lib\site-packages`;
-  - проверяет импорт QtWebEngine;
+- `setup_windows.bat` (portable, офлайн):
+  - проверяет, есть ли уже рабочая среда в `runtime\` (импорт QtWebEngine,
+    версии Qt 6.7.2/PyQt6 6.7.1, маркер `.chathub-codecs`);
+  - если нет — распаковывает встроенный `runtime.zip` в `runtime\`
+    (Python 3.12, PyQt6/QtWebEngine и кодеки H.264/AAC уже внутри);
+  - интернет не используется; онлайн-ветка осталась только fallback'ом для
+    запуска из исходников без `runtime.zip`;
   - создаёт `ChatHub.exe`, иконку и ярлыки на Рабочем столе и в меню Пуск.
 - `start_windows.bat`:
   - запускает `ChatHub.exe` или `runtime\pythonw.exe app.py`;
   - очищает proxy-переменные.
-- `build_windows_package.bat` собирает portable ZIP
-  `dist/chathub-<версия>-windows.zip`.
+- `build_windows_package.bat` собирает офлайн portable ZIP
+  `dist/chathub-<версия>-windows.zip` (со встроенным `runtime.zip`).
 
 ### Linux
 

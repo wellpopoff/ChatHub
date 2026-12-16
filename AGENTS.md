@@ -77,9 +77,10 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
 - Windows/macOS используют **PyQt6** и нативный интерфейс `ui_desktop.py`
   (Qt-стиль `windows11` на Windows, системный стиль и меню на macOS).
   `ui_desktop.py` переиспользует платформонезависимые части `ui_kde.py`.
-- Windows-версия **портативная**: `setup_windows.bat` скачивает Python
-  embeddable и PyQt6/QtWebEngine в папку `runtime\` рядом с приложением.
-  Системный Python не требуется.
+- Windows-версия **портативная и офлайн**: `setup_windows.bat` и
+  `chathub-<версия>-windows-installer.exe` распаковывают встроенный
+  `runtime.zip` (Python 3.12, PyQt6/QtWebEngine, кодеки) в `runtime\` рядом с
+  приложением. Системный Python и интернет не требуются.
 - Установщики (Linux, Windows, macOS) должны предлагать два режима:
   **с интеграцией в систему** (ярлыки/меню/команда) и **полностью
   портативный** (только папка приложения). На Linux маркер `.portable`
@@ -192,7 +193,7 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
   установки; при отсутствии предупреждает, но не блокирует. Пункт Chromium
   на macOS скрыт. Собраны `.app`, `Chat Hub Setup.app` и DMG 1.3.1; проверены
   кодеки (`.app`, DMG, portable), подпись, `--check`, портативная установка.
-- **Версия 1.3.5: автозагрузка** — 16.12.2026. `VERSION` 1.3.5; добавлен `src/autostart.py` (Linux `.desktop` в `~/.config/autostart`, Windows `HKCU\...\Run`, macOS `LaunchAgent`), галочка «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, удаление записей при удалении приложения, тесты `tests/test_autostart.py`; пакет/установщики включают `autostart.py`. Linux-пакеты 1.3.5 собраны; Windows 1.3.5 (`chathub-1.3.5-windows.zip`, `ChatHubSetup.exe`) пересобран с `updater.py`/`autostart.py` и кодеками, проверен и добавлен в Release v1.3.5; macOS 1.3.5 ещё нужно пересобрать.
+- **Версия 1.3.5: автозагрузка** — 16.12.2026. `VERSION` 1.3.5; добавлен `src/autostart.py` (Linux `.desktop` в `~/.config/autostart`, Windows `HKCU\...\Run`, macOS `LaunchAgent`), галочка «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, удаление записей при удалении приложения, тесты `tests/test_autostart.py`; пакет/установщики включают `autostart.py`. Linux-пакеты 1.3.5 собраны; Windows 1.3.5 пересобран как офлайн: `chathub-1.3.5-windows-installer.exe` (имя с версией, как у Linux) и `chathub-1.3.5-windows.zip` со встроенным `runtime.zip` (Python 3.12 + PyQt6/QtWebEngine 6.7.2 + кодеки), без скачиваний при установке; `updater.py` выбирает версионированное имя с fallback на `ChatHubSetup.exe`; проверены офлайн-установка, кодеки, автообновление и тесты, артефакты добавлены в Release v1.3.5; macOS 1.3.5 ещё нужно пересобрать.
 - **Версия 1.3.3 и аудит ошибок** — 16.12.2026. `VERSION` 1.3.3. Исправлены: отсутствующий `Path` в helper’е обновления `app.py`, определение версии в `updater.py` для установленной копии, чтение `updates/repo` в главном потоке, подсказка про интернет при 404; удалены неиспользуемые импорты в установщиках. Ruff/pyflakes — чисто; mock e2e 1.3.4 → 1.3.5 (SHA-256, установка, сохранение `UserData`) — пройден. Linux-пакеты 1.3.3 собраны; локально установленная 1.3.2 не трогалась. Для реального обновления нужен GitHub Release v1.3.5 с asset’ами.
 - **Версия 1.3.2 и проверка автообновления** — 16.12.2026. `VERSION` 1.3.2. Linux-пакеты 1.3.2 собраны. Автообновление проверено end-to-end на mock GitHub API: 1.3.1 → v1.3.2 → SHA-256 → загрузка → `.run --auto` → `UserData` сохранён. Репозиторий исправлен на реальный `wellpopoff/ChatHub` (там опубликован Release v1.3.1); сообщение 404 уточнено, добавлена настройка `updates/repo`.
 - **Автообновление** — 1.3.1. `src/updater.py` + `docs/UPDATER.md`: GitHub Releases `wellpopoff/ChatHub`, стабильные релизы, asset’ы `.run`/`ChatHubSetup.exe`/`.dmg`, SHA-256, пункт «Система → Проверить обновления…», автопроверка через 12 сек и раз в 24 часа, подтверждение пользователя, helper-обновление.
@@ -227,15 +228,18 @@ installers\windows\build_windows_installer.bat
 ```
 
 Результат: `dist\chathub-<версия>-windows.zip` и
-`dist\ChatHubSetup.exe` (+ `.sha256`). На целевом ПК: распаковать ZIP и
-запустить `setup_windows.bat` (скачает Python и PyQt6 в `runtime\`) либо
-запустить `ChatHubSetup.exe` (режимы «интеграция»/«portable», встроенная
+`dist\chathub-1.3.5-windows-installer.exe` (+ `.sha256`) и
+`dist\chathub-1.3.5-windows.zip` (+ `.sha256`). На целевом ПК: распаковать
+ZIP и запустить `setup_windows.bat` (распакует встроенный `runtime.zip` в
+`runtime\`, интернет не нужен) либо запустить
+`chathub-1.3.5-windows-installer.exe` (офлайн-режимы «интеграция»/«portable», встроенная
 «Справка»). Системный Python на целевом ПК не нужен.
 
 1.3.1 пересобраны 15.12.2026 с кодек-патчем H.264/AAC
 (`installers/windows/codecs/qt672-codecs.zip`, Qt 6.7.2 Fsu0413;
 PyQt6 зафиксирован на 6.7.1/Qt 6.7.2). Проверено: установка через
-`ChatHubSetup.exe` и `setup_windows.bat`, реальный MP4 H.264+AAC играет.
+`chathub-1.3.5-windows-installer.exe` (имя с версией) и `setup_windows.bat`,
+офлайн-установка без сети, реальный MP4 H.264+AAC играет.
   На Windows GPU-ускорение и hardware video decode включены (disable-gpu —
   только Linux), чтобы видео в чатах не тормозило.
 

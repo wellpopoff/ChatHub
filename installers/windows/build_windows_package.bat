@@ -28,8 +28,16 @@ set "SRC=%ROOT%\src"
 set "ASSETS=%ROOT%\assets"
 set "DOCS=%ROOT%\docs"
 set "WIN=%ROOT%\installers\windows"
+set "RUNTIME_BUNDLE=%ROOT%\build\windows-runtime\runtime.zip"
 set "PKG=%ROOT%\dist\chathub-%VERSION%-windows"
 set "ZIP=%ROOT%\dist\chathub-%VERSION%-windows.zip"
+
+call "%WIN%\build_windows_runtime.bat"
+if errorlevel 1 (
+    echo ERROR: failed to prepare bundled runtime for offline ZIP.
+    pause
+    exit /b 1
+)
 
 if not exist "%SRC%\app.py"       goto :missing
 if not exist "%SRC%\ui_kde.py"    goto :missing
@@ -40,7 +48,7 @@ if not exist "%ASSETS%\chathub.png" goto :missing
 if not exist "%ASSETS%\chathub.ico" goto :missing
 if not exist "%WIN%\setup_windows.bat" goto :missing
 if not exist "%WIN%\start_windows.bat" goto :missing
-if not exist "%WIN%\codecs\qt672-codecs.zip" goto :missing
+if not exist "%RUNTIME_BUNDLE%" goto :missing
 if not exist "%DOCS%\README_WINDOWS.md" goto :missing
 if not exist "%DOCS%\FUNCTIONALITY.md" goto :missing
 if not exist "%DOCS%\USER_GUIDE.md" goto :missing
@@ -71,8 +79,7 @@ copy /y "%ASSETS%\chathub.ico" "%PKG%\" >nul || goto :copy_error
 copy /y "%ROOT%\VERSION"       "%PKG%\" >nul || goto :copy_error
 copy /y "%WIN%\setup_windows.bat" "%PKG%\" >nul || goto :copy_error
 copy /y "%WIN%\start_windows.bat" "%PKG%\" >nul || goto :copy_error
-if not exist "%PKG%\codecs" mkdir "%PKG%\codecs" >nul 2>&1
-copy /y "%WIN%\codecs\qt672-codecs.zip" "%PKG%\codecs\qt672-codecs.zip" >nul || goto :copy_error
+copy /y "%RUNTIME_BUNDLE%" "%PKG%\runtime.zip" >nul || goto :copy_error
 copy /y "%DOCS%\README_WINDOWS.md" "%PKG%\" >nul || goto :copy_error
 copy /y "%DOCS%\FUNCTIONALITY.md"  "%PKG%\" >nul || goto :copy_error
 copy /y "%DOCS%\USER_GUIDE.md"     "%PKG%\" >nul || goto :copy_error
@@ -109,7 +116,7 @@ echo ERROR: required project file is missing.
 echo   src\app.py, src\ui_kde.py, src\ui_desktop.py,
 echo   assets\chathub.png, assets\chathub.ico,
 echo   installers\windows\setup_windows.bat, start_windows.bat,
-echo   installers\windows\codecs\qt672-codecs.zip,
+echo   build\windows-runtime\runtime.zip (offline Python/PyQt6/codecs),
 echo   docs\README_WINDOWS.md, FUNCTIONALITY.md, USER_GUIDE.md, guides\WINDOWS.md
 pause
 popd

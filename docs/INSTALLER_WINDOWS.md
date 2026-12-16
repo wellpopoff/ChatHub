@@ -146,28 +146,19 @@ offline-пакета (`runtime.zip` рядом с установщиком) и �
 installers\windows\build_windows_installer.bat
 ```
 
-Скрипт создаёт временное venv, ставит PyQt6/PyInstaller и внутри
-`--onefile` кладёт `src`, `assets`, `docs`, `installers\windows`,
-`VERSION`; пути `--add-data` передаются абсолютными, потому что spec
-собирается во временной папке. Результат — `dist\ChatHubSetup.exe` и
-`.sha256`. Ручная команда (если нужна) должна указывать реальный файл
-`installers\windows\installer_gui.py`, а не `installer_windows_gui.py`.
-
-Вариант B: Inno Setup / Qt Installer Framework для внешнего `.exe`, который
-запускает `ChatHubSetup.exe` после распаковки. Это удобно для подписи,
-uninstall-записи и UAC.
-
-Вариант B: Inno Setup / Qt Installer Framework для внешнего `.exe`, который
-запускает `ChatHubSetup.exe` после распаковки. Это удобно для подписи,
-uninstall-записи и UAC.
+Скрипт создаёт временное venv, ставит PyQt6/PyInstaller, готовит
+офлайн-`build\windows-runtime\runtime.zip` и внутри `--onefile` кладёт `src`,
+`assets`, `docs`, скрипты установки, `VERSION` и `runtime\runtime.zip`
+(абсолютные пути `--add-data`). Результат —
+`dist\chathub-<версия>-windows-installer.exe` и `.sha256`.
 
 ## 9. Подпись и SmartScreen
 
 1. Получите сертификат Authenticode (OV/EV).
-2. Подпишите `ChatHub.exe`, `ChatHubSetup.exe` и итоговый установщик:
+2. Подпишите `ChatHub.exe`, `chathub-<версия>-windows-installer.exe`:
    ```bat
    signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
-     /a "dist\ChatHubSetup.exe"
+     /a "dist\chathub-1.3.5-windows-installer.exe"
    ```
 3. Проверьте подпись: `signtool verify /pa /v`.
 4. EV-сертификат даёт репутацию SmartScreen быстрее; OV — со временем.
@@ -177,7 +168,7 @@ uninstall-записи и UAC.
 - [ ] Чистая Windows 10 x64 без Python.
 - [ ] Чистая Windows 11 x64 без Python.
 - [ ] Путь с пробелами и кириллицей.
-- [ ] Нет интернета: понятная ошибка и offline-инструкция.
+- [ ] Нет интернета: установка проходит полностью офлайн (runtime.zip внутри).
 - [ ] Обновление поверх 1.2.x: `UserData` сохранён.
 - [ ] Запущенный Chat Hub: установщик просит закрыть.
 - [ ] Ярлыки Рабочий стол/Пуск, закрепление на панели задач.
@@ -198,8 +189,9 @@ uninstall-записи и UAC.
 
 ## 12. Фактическая реализация (1.3.0–1.3.5)
 
-Реализовано в 1.3.0 и проверено на Windows 11 x64; в 1.3.1–1.3.5 установщик
-нужно пересобрать с новым `VERSION` и обновлёнными исходниками:
+Реализовано в 1.3.0 и проверено на Windows 11 x64; в 1.3.5 установщик
+пересобран с офлайн-`runtime.zip`, версионированным именем
+`chathub-1.3.5-windows-installer.exe` и обновлёнными исходниками:
 
 - `installer_windows.py` — ядро и CLI:
   - `run_checks()`, `install_dependencies()`, `perform_install()`,
@@ -239,16 +231,18 @@ installers\windows\build_windows_installer.bat
 ```
 
 Скрипт использует временное окружение `%TEMP%\chathub-build-venv`,
-абсолютные пути `--add-data`, собирает `dist\ChatHubSetup.exe` (onefile,
-windowed) и пишет `.sha256`. Собранный установщик поддерживает те же CLI-
-флаги, что и `installer_windows.py`.
+абсолютные пути `--add-data`, встраивает `runtime\runtime.zip`, собирает
+`dist\chathub-<версия>-windows-installer.exe` (onefile, windowed) и пишет
+`.sha256`. Собранный установщик поддерживает те же CLI-флаги, что и
+`installer_windows.py`.
 
 Проверено:
 
-- `ChatHubSetup.exe --check` (код 0/2);
-- `--auto --install-deps` в чистый каталог: runtime, `ChatHub.exe`,
-  `GUIDE.md`, профиль, ярлыки, запись удаления;
-- запуск установленного приложения, окно Chat Hub, загрузка Телемоста;
+- `--check` (код 0/2);
+- `--auto --portable --dir <чистый каталог> --no-run` **без интернета и без
+  `--install-deps`**: runtime распаковывается из встроенного `runtime.zip`,
+  кодеки работают (`--codec-check` → 0), `updater.py`/`autostart.py` на месте;
+- офлайн-распаковка portable ZIP через `setup_windows.bat`;
 - удаление с сохранением `UserData` и с `--remove-data`.
 
 Ограничения этой сборки:

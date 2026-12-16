@@ -51,13 +51,13 @@
 
 ## Windows
 
-- Portable-установка: `installers/windows/setup_windows.bat` — скачивает Python embeddable и PyQt6/QtWebEngine в `runtime\`, системный Python не нужен.
+- Portable-установка: `installers/windows/setup_windows.bat` — офлайн, распаковывает встроенный `runtime.zip` (Python 3.12 + PyQt6/QtWebEngine + кодеки) в `runtime\`; системный Python и интернет не нужны.
 - Запуск: `ChatHub.exe` или `start_windows.bat`.
 - Сборка ZIP: `installers/windows/build_windows_package.bat` → `dist/chathub-<версия>-windows.zip`.
-- Qt-установщик: `installers/windows/installer_windows.py`, `installer_gui.py`, `build_windows_installer.bat` → `dist\ChatHubSetup.exe`; режимы «интеграция»/«portable», встроенный `GUIDE.md`.
+- Qt-установщик: `installers/windows/installer_windows.py`, `installer_gui.py`, `build_windows_installer.bat` + `build_windows_runtime.py/.bat` → `dist\chathub-<версия>-windows-installer.exe`; режимы «интеграция»/«portable», встроенный `GUIDE.md`, полностью офлайн (внутри `runtime\runtime.zip`).
 - **Плавное видео на Windows** — 15.12.2026: `--disable-gpu/--disable-gpu-compositing/--disable-software-rasterizer` теперь только на Linux; на Windows включены GPU-ускорение и `--enable-accelerated-video-decode` (иначе MP4 H.264/AAC декодировался программно и тормозил). WebGL/3D-API по-прежнему отключены.
 - **Кодеки H.264/AAC** — 15.12.2026: официальные колёса `PyQt6-WebEngine` собраны без проприетарных кодеков (в 6.140.1 `canPlayType` для H.264/AAC пустой). В Windows-сборку добавлен патч `installers/windows/codecs/qt672-codecs.zip` — файлы QtWebEngine 6.7.2 из сборки Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON`. Версии зафиксированы: `PyQt6==6.7.1`, `PyQt6-Qt6==6.7.2`, `PyQt6-WebEngine==6.7.0`, `PyQt6-WebEngine-Qt6==6.7.2`; `setup_windows.bat` и `installer_windows.py` применяют патч в `runtime\Lib\site-packages\PyQt6\Qt6`, маркер `runtime\.chathub-codecs`. Проверено: `canPlayType` → `probably`, реальный MP4 H.264+AAC проигрывается (`readyState=4`, 320×240, без ошибок). Подробности — `installers/windows/codecs/README.md`.
-- Статус: **1.3.5 собраны и проверены на Windows 11 x64**: `dist\chathub-1.3.5-windows.zip` и `dist\ChatHubSetup.exe` (с `updater.py`, `autostart.py` и `codecs\qt672-codecs.zip`); портативная установка, `--codec-check` (H.264/AAC/HEVC/VP9/AV1 — `probably`), проверка обновлений (`updater.py --check` → актуальная 1.3.5) и переключение автозагрузки HKCU Run проверены. Локальная установка `%LOCALAPPDATA%\ChatHub` обновлена до 1.3.5. Артефакты загружены в Release v1.3.5.
+- Статус: **1.3.5 офлайн-сборки собраны и проверены на Windows 11 x64**: `dist\chathub-1.3.5-windows-installer.exe` (SHA-256 `478dadeda0d97c178e3ff9032f09a1e469a7bf71060afed3cda9a2d76f846fcf`, ~220 МБ) и `dist\chathub-1.3.5-windows.zip` (SHA-256 `17b096ab701f38d7455886375ca37ea0c98f6b4375f24204b08d21485f4556eb`, ~184 МБ). Внутри `runtime.zip` (~177 МБ): Python 3.12.10, PyQt6 6.7.1/Qt 6.7.2, кодек-патч H.264/AAC. Проверено: офлайн-установка без сетевых вызовов (сеть замокана на ошибку), `--auto --portable` без `--install-deps`, portable ZIP через `setup_windows.bat`, `--codec-check` → все `probably` (код 0), `updater.py --check` → 1.3.5, автозагрузка HKCU Run, тесты `tests/test_updater_assets.py` (новое имя установщика + fallback на `ChatHubSetup.exe`). Локальная установка `%LOCALAPPDATA%\ChatHub` обновлена новым офлайн-установщиком. Артефакты обновлены в Release v1.3.5.
 - Инструкции: `docs/BUILD_WINDOWS.md`, `docs/INSTALLER_WINDOWS.md`.
 - Обновление Chromium: пункт «Проверить обновление Chromium…» скрыт (стек PyQt6/Qt 6.7.2 зафиксирован под кодеки H.264/AAC).
 
@@ -226,7 +226,7 @@ bash install_linux.sh
 Версия 1.3.5: Linux-пакеты собраны (см. `dist/`); Windows и macOS нужно
 пересобрать под 1.3.5 (предыдущие 1.3.1 собраны с кодек-патчем H.264/AAC).
 Обновление 1.3.4 → 1.3.5 проверено на Linux через mock GitHub API и опубликованный Release `v1.3.5`. Для Windows/macOS добавьте их asset’ы в релиз
-(`chathub-1.3.5-linux-installer.run`, `ChatHubSetup.exe`,
+(`chathub-1.3.5-linux-installer.run`, `chathub-1.3.5-windows-installer.exe`,
 `ChatHub-macOS-arm64.dmg` и `.sha256`). Инструкции:
 `docs/BUILD_WINDOWS.md`, `docs/BUILD_MACOS.md`, `docs/INSTALLER_WINDOWS.md`,
 `docs/INSTALLER_MACOS.md`.

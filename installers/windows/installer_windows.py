@@ -61,6 +61,9 @@ CODEC_ARCHIVE_SHA256 = (
 )
 CODEC_PATCH_ID = "qt672-proprietary-1"
 CODEC_MARKER_NAME = ".chathub-codecs"
+# Офлайн-архив готового runtime (Python + PyQt6 + кодек-патч) внутри
+# установщика (payload/runtime/runtime.zip) или рядом с portable ZIP.
+RUNTIME_BUNDLE_NAME = "runtime.zip"
 
 USER_AGENT = f"ChatHub-Setup/{PY_VERSION}"
 
@@ -322,7 +325,35 @@ def check_powershell() -> Dependency:
                       hint="PowerShell входит в Windows 10/11.")
 
 
+def runtime_bundle_path() -> Path | None:
+    """Ищет встроенный офлайн-архив runtime (в установщике или проекте)."""
+    candidates = []
+    try:
+        candidates.extend([
+            payload_dir() / "runtime" / RUNTIME_BUNDLE_NAME,
+            payload_dir() / RUNTIME_BUNDLE_NAME,
+            scripts_dir() / RUNTIME_BUNDLE_NAME,
+            project_root() / "build" / "windows-runtime" / RUNTIME_BUNDLE_NAME,
+        ])
+    except Exception:  # noqa: BLE001
+        pass
+    for candidate in candidates:
+        try:
+            if candidate.is_file():
+                return candidate
+        except OSError:
+            continue
+    return None
+
+
 def check_internet() -> Dependency:
+    bundle = runtime_bundle_path()
+    if bundle is not None:
+        return Dependency(
+            "internet", "Интернет (не требуется)", False, "ok",
+            "Python/PyQt6/кодеки встроены в установщик",
+            hint="Зависимости и кодеки уже в установщике; сеть не нужна.",
+        )
     python_ok = _http_ok(PY_URL)
     pypi_ok = _http_ok("https://pypi.org/simple/")
     ok = python_ok and pypi_ok
@@ -332,8 +363,8 @@ def check_internet() -> Dependency:
     return Dependency(
         "internet", "Интернет (python.org, pypi.org)", True,
         "ok" if ok else "missing", ", ".join(details),
-        hint="Интернет нужен для первой установки Python и PyQt6. "
-             "При отсутствии используйте portable ZIP, подготовленный заранее.",
+        hint="Интернет нужен для установки Python и PyQt6 из исходников. "
+             "В собранном установщике зависимости уже встроены.",
     )
 
 
@@ -433,6 +464,13 @@ def check_runtime(target: Path) -> Dependency:
     if runtime_ready(target):
         return Dependency("runtime", "Python 3.12 + PyQt6/QtWebEngine", True,
                           "ok", "портативное окружение готово")
+    if runtime_bundle_path() is not None:
+        return Dependency(
+            "runtime", "Python 3.12 + PyQt6/QtWebEngine + кодеки", True,
+            "missing", "будет установлено из установщика (офлайн)",
+            hint="Зависимости и кодеки распакуются из установщика, "
+                 "интернет не нужен.",
+        )
     return Dependency(
         "runtime", "Python 3.12 + PyQt6/QtWebEngine", True, "missing",
         "будет скачано при установке",
@@ -628,13 +666,54 @@ def apply_codec_patch(target: Path, log) -> None:
     log("Кодеки H.264/AAC применены.")
 
 
+def _extract_bundled_runtime(target: Path, runtime: Path, bundle: Path,
+                             log, progress=None) -> None:
+    log("Установка встроенного окружения Python/PyQt6/кодеков (офлайн)…")
+    if runtime.exists():
+        log("Удаление старого runtime…")
+        shutil.rmtree(runtime, ignore_errors=True)
+    runtime.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(bundle) as zf:
+        entries = [i for i in zf.infolist() if not i.filename.endswith("/")]
+        total = max(1, len(entries))
+        for index, info in enumerate(entries, 1):
+            name = info.filename
+            parts = Path(name).parts
+            if not name or Path(name).is_absolute() or ".." in parts:
+                raise InstallError(
+                    f"Недопустимый путь в архиве окружения: {name}"
+                )
+            destination = runtime.joinpath(*parts)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with zf.open(info) as source, open(destination, "wb") as handle:
+                shutil.copyfileobj(source, handle, 1024 * 1024)
+            if progress and (index == total or index % 100 == 0):
+                value = 20 + int(50 * index / total)
+                progress(value, "Распаковка встроенного окружения…")
+    if not runtime_ready(target):
+        raise InstallError(
+            "Встроенное окружение не прошло проверку импорта PyQt6. "
+            "Установщик повреждён; скачайте его заново."
+        )
+    if not codec_patch_applied(target):
+        raise InstallError(
+            "Во встроенном окружении отсутствует патч кодеков H.264/AAC."
+        )
+    log("Встроенное окружение установлено (интернет не использовался).")
+
+
 def install_dependencies(target: Path, log, progress=None) -> None:
-    """Скачивает Python embeddable и ставит PyQt6/QtWebEngine в runtime."""
+    """Ставит готовый runtime из установщика или скачивает его (fallback)."""
     target = Path(target)
     runtime = target / "runtime"
     if runtime_ready(target):
         log("Портативное окружение уже установлено.")
         apply_codec_patch(target, log)
+        return
+
+    bundle = runtime_bundle_path()
+    if bundle is not None:
+        _extract_bundled_runtime(target, runtime, bundle, log, progress)
         return
 
     if not _http_ok(PY_URL) or not _http_ok("https://pypi.org/simple/"):
@@ -1219,7 +1298,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dir", default=str(DEFAULT_TARGET),
                         help="каталог установки")
     parser.add_argument("--install-deps", action="store_true",
-                        help="скачать Python/PyQt6 при необходимости")
+                        help="установить встроенное окружение (или скачать из сети)")
     parser.add_argument("--portable", action="store_true",
                         help="портативный режим: без ярлыков и реестра")
     parser.add_argument("--no-desktop", action="store_true",
@@ -1242,7 +1321,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.auto:
         missing = missing_required(deps)
         if missing:
-            if not args.install_deps:
+            if not args.install_deps and runtime_bundle_path() is None:
                 print("Не хватает: " + ", ".join(
                     dep.title for dep in missing))
                 print("Повторите с --install-deps или запустите мастер.")

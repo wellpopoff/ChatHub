@@ -39,7 +39,7 @@ dist/                готовые артефакты
 ## 2. Цель
 
 1. Собрать `dist\chathub-<версия>-windows.zip` и проверить его.
-2. Пересобрать Qt-установщик `ChatHubSetup.exe` (реализован в 1.3.0 по `docs/INSTALLER_WINDOWS.md`).
+2. Пересобрать Qt-установщик `chathub-<версия>-windows-installer.exe` (офлайн, с `runtime.zip`; см. `docs/INSTALLER_WINDOWS.md`).
 3. Встроить руководство `docs/guides/WINDOWS.md`:
    - в установщик (кнопка «Справка»);
    - в установленное приложение (`GUIDE.md` рядом с `app.py`).
@@ -136,7 +136,8 @@ dist\chathub-<версия>-windows.zip.sha256
 - Установщик должен:
   - определять обновление и сохранять `UserData`;
   - просить закрыть запущенный Chat Hub;
-  - создавать `ChatHubSetup.exe` через PyInstaller;
+  - собирать `chathub-<версия>-windows-installer.exe` через PyInstaller
+    (офлайн: `runtime.zip` с Python/PyQt6/кодеками внутри);
   - **включать руководство** `docs/guides/WINDOWS.md` как `GUIDE.md`.
 - Кнопка **«Справка»** должна открывать руководство
   на любом шаге.
@@ -147,11 +148,12 @@ dist\chathub-<версия>-windows.zip.sha256
 installers\windows\build_windows_installer.bat
 ```
 
-Скрипт сам создаёт временное venv (`%TEMP%\chathub-build-venv`), ставит
-PyQt6/PyInstaller и собирает `dist\ChatHubSetup.exe` с payload `src`,
-`assets`, `docs`, `installers\windows`, `VERSION`. Ручная команда должна
-использовать реальный файл `installers\windows\installer_gui.py`
-(`installer_windows_gui.py` — старое имя из ранней версии инструкции).
+Скрипт сам готовит офлайн-`build\windows-runtime\runtime.zip`, создаёт
+временное venv (`%TEMP%\chathub-build-venv`), ставит PyQt6/PyInstaller и
+собирает `dist\chathub-<версия>-windows-installer.exe` с payload `src`,
+`assets`, `docs`, скриптами установки, `VERSION` и `runtime\runtime.zip`.
+Ручная команда должна использовать реальный файл
+`installers\windows\installer_gui.py`.
 
 ## 7.1. Автообновление
 
@@ -182,12 +184,12 @@ PyQt6/PyInstaller и собирает `dist\ChatHubSetup.exe` с payload `src`,
 
 ## 9. Шаг 5. Подпись (если есть сертификат)
 
-Подпиши `ChatHub.exe`, `ChatHubSetup.exe` и итоговый установщик:
+Подпиши `ChatHub.exe` и итоговый установщик:
 
 ```bat
 signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
-  /a "dist\ChatHubSetup.exe"
-signtool verify /pa /v "dist\ChatHubSetup.exe"
+  /a "dist\chathub-1.3.5-windows-installer.exe"
+signtool verify /pa /v "dist\chathub-1.3.5-windows-installer.exe"
 ```
 
 Если сертификата нет — отметь это в отчёте, не подменяй подпись.
@@ -231,7 +233,8 @@ signtool verify /pa /v "dist\ChatHubSetup.exe"
 
 - **`ModuleNotFoundError`** — распакован неполный ZIP или файлы лежат
   в разных папках.
-- **Не скачивается Python/PyQt6** — прокси/антивирус/нет интернета.
+- **Ошибка встроенного runtime (`runtime.zip`)** — проверьте свободное место,
+  целостность архива/установщика и SHA-256; интернет не требуется.
 - **Не собирается `ChatHub.exe`** — нет `csc.exe`; используй
   `start_windows.bat` как fallback.
 - **SmartScreen** — нужна подпись/репутация.

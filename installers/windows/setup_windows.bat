@@ -22,6 +22,7 @@ set "CODEC_ZIP=%APP_DIR%\codecs\qt672-codecs.zip"
 set "CODEC_DIR=%RUNTIME%\Lib\site-packages\PyQt6\Qt6"
 set "CODEC_MARKER=%RUNTIME%\.chathub-codecs"
 set "CODEC_ID=qt672-proprietary-1"
+set "RUNTIME_BUNDLE=%APP_DIR%\runtime.zip"
 
 rem Pass paths to PowerShell via the environment: quoting them into single
 rem quotes breaks when the path contains an apostrophe (C:\Users\O'Brien\...).
@@ -35,6 +36,7 @@ set "CHATHUB_CODEC_ZIP=%CODEC_ZIP%"
 set "CHATHUB_CODEC_DIR=%CODEC_DIR%"
 set "CHATHUB_CODEC_MARKER=%CODEC_MARKER%"
 set "CHATHUB_CODEC_ID=%CODEC_ID%"
+set "CHATHUB_RUNTIME_BUNDLE=%RUNTIME_BUNDLE%"
 
 echo ========================================================
 echo  ChatHub portable setup (Windows)
@@ -92,6 +94,33 @@ if exist "%RUNTIME%\python.exe" (
     echo [INFO] Old or incompatible runtime found; reinstalling...
 )
 
+if not exist "%RUNTIME_BUNDLE%" goto :online_runtime
+
+echo [1/2] Installing bundled Python/PyQt6/codecs runtime (offline)...
+if exist "%RUNTIME%" (
+    rmdir /s /q "%RUNTIME%"
+    if exist "%RUNTIME%" (
+        echo ERROR: cannot remove the old runtime folder.
+        echo Close Chat Hub and any Python windows, then run setup again.
+        pause
+        exit /b 1
+    )
+)
+mkdir "%RUNTIME%" >nul 2>&1
+if not exist "%RUNTIME%" (
+    echo ERROR: cannot create the runtime folder.
+    pause
+    exit /b 1
+)
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($env:CHATHUB_RUNTIME_BUNDLE, $env:CHATHUB_RUNTIME)"
+if errorlevel 1 goto :bundle_error
+"%RUNTIME%\python.exe" -c "import PyQt6.QtWebEngineWidgets; from PyQt6.QtCore import qVersion, PYQT_VERSION_STR; raise SystemExit(0 if qVersion() == '6.7.2' and PYQT_VERSION_STR == '6.7.1' else 3)" >nul 2>&1
+if errorlevel 1 goto :bundle_error
+if not exist "%CODEC_MARKER%" goto :bundle_error
+echo [2/2] Bundled runtime installed (no internet needed).
+goto :shortcuts
+
+:online_runtime
 echo [1/4] Downloading Python %PY_VERSION% embeddable...
 if exist "%PY_ZIP%" del /q "%PY_ZIP%" >nul 2>&1
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:CHATHUB_PY_URL -OutFile $env:CHATHUB_PY_ZIP"
@@ -219,6 +248,15 @@ exit /b 1
 echo.
 echo ERROR: failed to install pip / PyQt6 / QtWebEngine.
 echo Check your internet connection and run setup_windows.bat again.
+echo.
+pause
+popd
+exit /b 1
+
+:bundle_error
+echo.
+echo ERROR: failed to install the bundled runtime (runtime.zip).
+echo Check free disk space and that runtime.zip is not corrupted, then retry.
 echo.
 pause
 popd
