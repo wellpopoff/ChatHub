@@ -1,7 +1,7 @@
 # Вшитые кодеки ffmpeg
 
 > Бинарные файлы `*.so*` не хранятся в git. Для сборки из чистого клона
-> скачайте архив `chathub-1.3.1-linux-ffmpeg.tar.gz` из GitHub Releases и
+> скачайте архив `chathub-1.3.5-linux-ffmpeg.tar.gz` из GitHub Releases и
 > распакуйте его в `installers/linux` (появится каталог `ffmpeg/`); см.
 > [docs/GITHUB_RELEASE.md](../../../docs/GITHUB_RELEASE.md).
 

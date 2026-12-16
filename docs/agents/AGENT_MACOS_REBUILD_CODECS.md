@@ -1,14 +1,14 @@
-# Пересборка Chat Hub для macOS 1.3.1 с кодеками H.264/AAC
+# Пересборка Chat Hub для macOS 1.3.5 с кодеками H.264/AAC
 
 > **Стартовый промпт (скопируйте в чат вместе с этим файлом):**
 >
 > Ты — агент на macOS (Apple Silicon). Прочитай этот файл целиком и выполни
-> задание: пересобери Chat Hub 1.3.1 под macOS с кодеками H.264/AAC по
+> задание: пересобери Chat Hub 1.3.5 под macOS с кодеками H.264/AAC по
 > инструкции из `docs/agents/AGENT_MACOS_REBUILD_CODECS.md`, проверь
 > `--codec-check`, собери `.app`, `Chat Hub Setup.app` и DMG, отчитайся.
 > Не трогай `UserData`, Linux- и Windows-артефакты.
 
-Дата инструкции: 15.12.2026. Версия: **1.3.1**.
+Дата инструкции: 15.12.2026. Версия: **1.3.5**.
 
 ---
 
@@ -71,7 +71,7 @@ sw_vers
 uname -m                # должно быть arm64
 xcode-select -p
 df -h .
-cat VERSION             # 1.3.1
+cat VERSION             # 1.3.5
 ls src installers/macos
 pgrep -fl "Chat Hub.app" || true
 ```
@@ -367,7 +367,7 @@ shasum -a 256 "dist/ChatHub-macOS-arm64.dmg" \
 - `docs/BUILD_MACOS.md` — фактическая процедура/пути/версии;
 - `docs/README_MACOS.md`, `docs/guides/MACOS.md` — если скрыт пункт
   обновления Chromium;
-- `PROJECT_STATE.md`, `AGENTS.md` — статус сборки macOS 1.3.1 с кодеками.
+- `PROJECT_STATE.md`, `AGENTS.md` — статус сборки macOS 1.3.5 с кодеками.
 
 ---
 
@@ -443,7 +443,7 @@ shasum -a 256 "dist/ChatHub-macOS-arm64.dmg" \
 ## 11. Критерии готовности и формат отчёта
 
 - `dist/Chat Hub.app`, `dist/Chat Hub Setup.app`, `dist/ChatHub-macOS-arm64.dmg`
-  собраны из версии 1.3.1;
+  собраны из версии 1.3.5;
 - `"dist/Chat Hub.app/Contents/MacOS/Chat Hub" --codec-check` → `h264_aac` =
   `probably`, код 0;
 - реальное MP4/H.264/AAC видео в MAX/Телемосте играет;
@@ -455,7 +455,7 @@ shasum -a 256 "dist/ChatHub-macOS-arm64.dmg" \
 
 ```
 ## Результат
-- Версия: 1.3.1
+- Версия: 1.3.5
 - .app: dist/Chat Hub.app
 - Установщик: dist/Chat Hub Setup.app
 - DMG: dist/ChatHub-macOS-arm64.dmg

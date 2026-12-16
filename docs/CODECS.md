@@ -31,31 +31,29 @@ FFmpeg в `Qt6WebEngineCore.dll` / `QtWebEngineCore.framework` встроен
 статически, поэтому положить рядом `avcodec-*.dll` или `.dylib` и
 подменить его нельзя.
 
-Чтобы H.264/AAC реально были в установщике Windows/macOS, нужен один из
-вариантов:
-
-1. **QtWebEngine, собранный с `-webengine-proprietary-codecs`** (рекомендуется
-   для сохранения текущей архитектуры на Qt).
-   - Собрать QtWebEngine той же версии (6.12/6.140), что и PyQt6/PySide6,
-     с флагом `-webengine-proprietary-codecs`.
-   - Заменить в пакете `Qt6WebEngineCore.dll` (Windows) или
-     `QtWebEngineCore.framework` (macOS) на собранные с кодеками.
-   - На macOS пересобрать/подписать `.app` после замены.
-   - Проверить `--codec-check`; должно быть `"h264_aac":"probably"`.
-2. **Системный webview с кодеками**: WebView2 (Windows) и WKWebView
-   (macOS) содержат H.264/AAC. Это отдельная миграция с QtWebEngine,
-   а не правка установщика.
+**Решение:** QtWebEngine 6.7.2 из сборки Fsu0413 с
+`-DFEATURE_webengine_proprietary_codecs=ON` — файлы `Qt6WebEngineCore.dll`
+(Windows) и `QtWebEngine*.framework` (macOS) подменяются в зафиксированном
+стеке PyQt6 6.7.1 / Qt 6.7.2 / WebEngine 6.7.0. Для сборки из исходников
+нужны кодек-архивы из GitHub Releases:
+`installers/windows/codecs/qt672-codecs.zip` и
+`installers/macos/codecs/qt672-macos-codecs.tar.xz`. На Windows готовый
+`runtime.zip` с уже применённым патчем встраивается в установщик и portable
+ZIP (офлайн-установка). На macOS патч применяется в `build_macos.command`
+до PyInstaller, после замены `.app` пересобирается и подписывается.
 
 ### Проверка в собранном приложении
 
 ```bat
-REM Windows
-Chat Hub.exe --codec-check
+REM Windows — из папки установки/portable-пакета
+runtime\python.exe app.py --codec-check
 ```
 
 ```bash
 # macOS
 "Chat Hub.app/Contents/MacOS/Chat Hub" --codec-check
+# Linux (из папки приложения, с LD_LIBRARY_PATH на ffmpeg/)
+python3 app.py --codec-check
 ```
 
 Вывод:
@@ -74,20 +72,26 @@ CODECS {"h264_aac":"probably","h264":"probably","hevc":"probably","vp9_opus":"pr
 - если проверка не прошла — предупреждение пользователю, а не молчаливое
   «видео не играет».
 
-Статус: на Linux кодеки вшиты и проверены (`installers/linux/ffmpeg/`).
-Начиная с 1.3.1 сборка Windows собирается с кодек-патчем `installers/windows/codecs/`
-(`qt672-codecs.zip`, Qt 6.7.2 Fsu0413, `-DFEATURE_webengine_proprietary_codecs=ON`;
-стек PyQt6 6.7.1 / Qt 6.7.2 зафиксирован, пункт обновления Chromium скрыт).
+Статус:
 
-Начиная с 1.3.1 сборка macOS собирается с кодек-патчем
-`installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ, SHA-256
-`14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`;
-Qt 6.7.2 macOS Universal Fsu0413, `q6_7mal` с
-`-DFEATURE_webengine_proprietary_codecs=ON`, исходный архив с MD5
-`4d6808a59c68c7c6b3b983a9858a4f2a`):
-`build_macos.command` фиксирует стек PyQt6 6.7.1 / Qt 6.7.2 / WebEngine 6.7.0,
-подменяет `QtWebEngine*.framework` в `.venv-macos` до PyInstaller и проверяет
-кодеки до и после сборки. Пункт обновления Chromium на macOS скрыт.
+- **Linux:** кодеки вшиты и проверены (`installers/linux/ffmpeg/`), архив
+  `chathub-1.3.5-linux-ffmpeg.tar.gz` приложен к Release v1.3.5.
+- **Windows:** начиная с 1.3.1 сборка использует кодек-патч
+  (`installers/windows/codecs/qt672-codecs.zip`, Qt 6.7.2 Fsu0413,
+  `-DFEATURE_webengine_proprietary_codecs=ON`; стек PyQt6 6.7.1 / Qt 6.7.2
+  зафиксирован, пункт обновления Chromium скрыт). В 1.3.5 готовый
+  `runtime.zip` с патчем встроен в `chathub-1.3.5-windows-installer.exe` и
+  `chathub-1.3.5-windows.zip` — установка офлайн, `--codec-check` → 0.
+- **macOS:** начиная с 1.3.1 сборка собирается с кодек-патчем
+  `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ, SHA-256
+  `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`;
+  Qt 6.7.2 macOS Universal Fsu0413, `q6_7mal` с
+  `-DFEATURE_webengine_proprietary_codecs=ON`, исходный архив с MD5
+  `4d6808a59c68c7c6b3b983a9858a4f2a`):
+  `build_macos.command` фиксирует стек PyQt6 6.7.1 / Qt 6.7.2 / WebEngine 6.7.0,
+  подменяет `QtWebEngine*.framework` в `.venv-macos` до PyInstaller и проверяет
+  кодеки до и после сборки. Пункт обновления Chromium на macOS скрыт.
+  Пакет macOS 1.3.5 ещё нужно пересобрать на Apple Silicon.
 
 Установщик `Chat Hub Setup.app` проверяет кодеки автоматически: запускает
 `Chat Hub.app/Contents/MacOS/Chat Hub --codec-check` (в т.ч. после установки)

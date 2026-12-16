@@ -44,7 +44,7 @@ dist/                готовые артефакты
    - в установщик (кнопка «Справка»);
    - в установленное приложение (`GUIDE.md` рядом с `app.py`).
 4. Проверить паритет функций с Linux.
-5. **Проверить кодеки видео**: `Chat Hub.exe --codec-check` должен вернуть
+5. **Проверить кодеки видео**: `runtime\python.exe app.py --codec-check` должен вернуть
    `"h264_aac":"probably"` (код 0). Официальные колёса PyQt6-WebEngine не
    содержат H.264/AAC — при коде 2 нужно собрать/подставить QtWebEngine с
    `-webengine-proprietary-codecs` по `docs/CODECS.md`.
@@ -111,9 +111,9 @@ dist\chathub-<версия>-windows.zip.sha256
 
 ## 7. Шаг 3. Qt-установщик
 
-Установщик уже реализован в 1.3.0 по `docs/INSTALLER_WINDOWS.md`
-(`installer_windows.py`, `installer_gui.py`). В 1.3.5 нужно пересобрать и
-проверить его. Минимальный состав:
+Установщик реализован в 1.3.0 и пересобран в 1.3.5 как офлайн-версия
+(`installer_windows.py`, `installer_gui.py`, `build_windows_runtime.py`,
+`runtime.zip`; см. `docs/INSTALLER_WINDOWS.md`). Минимальный состав:
 
 - `installers\windows\installer_windows.py` — ядро:
   - `run_checks()`;

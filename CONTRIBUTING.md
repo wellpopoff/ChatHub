@@ -46,7 +46,8 @@ bash -n installers/macos/build_macos.command \
 Если меняется поведение приложения или установщика:
 
 - соберите и проверьте затронутую платформу по `docs/BUILD_*.md`
-  (`Chat Hub --codec-check` должен возвращать `h264_aac: probably`, код 0);
+  (проверка `--codec-check` должна возвращать `h264_aac: probably`, код 0;
+  на Windows — `runtime\python.exe app.py --codec-check`);
 - для изменений macOS-сборки проверьте `codesign --verify --deep --strict`;
 - опишите ручные проверки в PR (ОС, версия, что именно проверяли).
 
