@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Hub — Яндекс Телемост и MAX в одном окне</title>
+  <meta name="description" content="Chat Hub — неофициальный кроссплатформенный десктоп-клиент для Яндекс Телемоста и MAX в одном окне: изолированные профили, вкладки, звонки, демонстрация экрана, кодеки H.264/AAC, приватность, офлайн-установщики для Windows, Linux и macOS.">
+  <meta name="theme-color" content="#080b12">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chat Hub — Яндекс Телемост и MAX в одном окне">
+  <meta property="og:description" content="Профили, вкладки, звонки, демонстрация экрана, кодеки H.264/AAC и приватность. Windows-установщик полностью офлайн, поддержка Linux и macOS.">
+  <meta property="og:image" content="https://wellpopoff.github.io/ChatHub/images/screenshots/01-main-telemost.png">
+  <meta property="og:url" content="https://wellpopoff.github.io/ChatHub/">
+  <link rel="canonical" href="https://wellpopoff.github.io/ChatHub/">
+  <link rel="icon" href="images/chathub.png" type="image/png">
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg-soft: #0c121c;
+      --panel: #0f1724;
+      --panel-2: #152033;
+      --border: #24344e;
+      --text: #e9f0fb;
+      --muted: #91a3bb;
+      --accent: #6ea8ff;
+      --accent-2: #b9d6ff;
+      --accent-ink: #061225;
+      --radius: 16px;
+      --shadow: 0 24px 60px rgb(0 0 0 / 45%);
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgb(110 168 255 / 30%); }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; height: auto; display: block; }
+    code {
+      font-family: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+      background: rgb(110 168 255 / 10%);
+      border: 1px solid rgb(110 168 255 / 22%);
+      border-radius: 6px;
+      padding: 0.1em 0.38em;
+      color: #d5e6ff;
+    }
+    .wrap { width: min(100% - 40px, var(--max)); margin-inline: auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgb(8 11 18 / 86%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 1.15rem; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; font-size: 0.95rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    main { overflow: clip; }
+    section { padding: 74px 0; scroll-margin-top: 64px; }
+    .hero {
+      padding: 46px 0 60px;
+      background:
+        radial-gradient(900px 480px at 82% 8%, rgb(110 168 255 / 16%), transparent 65%),
+        radial-gradient(700px 420px at 0% 30%, rgb(120 220 255 / 8%), transparent 60%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center; }
+    .eyebrow { margin: 0 0 14px; color: var(--accent-2); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    h1 { margin: 0 0 20px; font-size: clamp(2.05rem, 4.4vw, 3.15rem); line-height: 1.12; letter-spacing: -0.02em; }
+    h1 .name { color: var(--accent); }
+    .nb { white-space: nowrap; }
+    .lead { margin: 0 0 28px; color: var(--muted); font-size: 1.12rem; max-width: 56ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 46px; padding: 10px 20px;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--panel-2); color: var(--text);
+      font-weight: 600; font-size: 0.98rem;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: var(--accent); }
+    .btn.primary { background: linear-gradient(180deg, #8dbdff, #4c8df6); border-color: #8dbdff; color: var(--accent-ink); }
+    .btn.primary:hover { border-color: #d5e6ff; }
+    .hint { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .badges span { padding: 4px 11px; border: 1px solid var(--border); border-radius: 999px; background: rgb(15 23 36 / 70%); color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+    .hero-shot { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
+    .hero-shot img { width: 100%; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 48px; }
+    .stat { padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(180deg, rgb(21 32 51 / 80%), rgb(12 18 28 / 80%)); }
+    .stat strong { display: block; margin-bottom: 2px; color: var(--accent); font-size: 1.25rem; line-height: 1.25; }
+    .stat span { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+    h2 { margin: 0 0 12px; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; letter-spacing: -0.01em; }
+    .section-head { max-width: 68ch; margin-bottom: 34px; }
+    .section-head p { margin: 0; color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(180deg, var(--panel), var(--bg-soft)); }
+    .icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 14px; border: 1px solid rgb(110 168 255 / 25%); border-radius: 11px; background: rgb(110 168 255 / 10%); color: var(--accent); }
+    .icon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .card h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.35; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .gallery figure { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+    .gallery figure.wide { grid-column: 1 / -1; }
+    .gallery a { display: block; }
+    .gallery img { width: 100%; transition: opacity 0.15s ease; }
+    .gallery a:hover img { opacity: 0.9; }
+    .gallery figcaption { padding: 12px 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.93rem; }
+    .panel { padding: 26px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+    .panel h3 { margin: 0 0 14px; font-size: 1.15rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 7px 0; text-align: left; vertical-align: top; border-bottom: 1px solid rgb(36 52 78 / 70%); }
+    tr:last-child td { border-bottom: 0; }
+    th { color: var(--muted); font-weight: 600; }
+    td:first-child { white-space: nowrap; padding-right: 14px; width: 46%; }
+    td { color: var(--muted); }
+    .start-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: start; }
+    ol.steps { margin: 0; padding-left: 1.3em; color: var(--muted); }
+    ol.steps li { margin-bottom: 8px; }
+    ol.steps li:last-child { margin-bottom: 0; }
+    ol.steps strong { color: var(--text); }
+    .cmd { margin: 14px 0 0; padding: 15px 17px; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #060a10; color: #d5e6ff; font-family: "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: 0.88rem; line-height: 1.6; }
+    .cmd code { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
+    .download-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .download-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 26px; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(180deg, var(--panel), var(--bg-soft)); }
+    .download-card h3 { margin: 0; font-size: 1.18rem; }
+    .download-card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .download-card .btn { margin-top: auto; }
+    .download-card .spacer { flex: 1; }
+    .checksum { width: 100%; padding: 10px 12px; border: 1px solid rgb(36 52 78 / 70%); border-radius: 10px; background: #060a10; font-family: "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: 0.74rem; line-height: 1.5; overflow-wrap: anywhere; color: #b9d6ff; }
+    .checksum span { color: var(--muted); }
+    .note { margin: 0; padding: 18px 22px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; background: var(--bg-soft); color: var(--muted); font-size: 0.96rem; }
+    .note strong { color: var(--text); }
+    .docs-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 22px; margin: 0; padding: 0; list-style: none; }
+    .docs-links a { display: inline-flex; align-items: baseline; gap: 8px; }
+    .docs-links a::before { content: "→"; color: var(--accent); }
+    .site-footer { padding: 34px 0 46px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.92rem; }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    @media (max-width: 960px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .hero-grid, .start-grid { grid-template-columns: 1fr; }
+      .docs-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 620px) {
+      body { font-size: 16px; }
+      section { padding: 54px 0; }
+      .cards, .gallery, .download-grid, .docs-links { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .panel, .card, .download-card { padding: 20px; }
+      .download-card .btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .gallery img { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top">
+        <img src="images/chathub.png" alt="" width="32" height="32">
+        <span>Chat Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Разделы страницы">
+        <a href="#features">Возможности</a>
+        <a href="#screenshots">Скриншоты</a>
+        <a href="#start">Быстрый старт</a>
+        <a href="#install">Установка</a>
+        <a href="#docs">Документация</a>
+        <a href="https://github.com/wellpopoff/ChatHub" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Windows · Linux · macOS · офлайн-установка · MIT</p>
+          <h1><span class="name">Chat Hub</span> — <span class="nb">Телемост и MAX</span> в одном окне</h1>
+          <p class="lead">
+            Неофициальный кроссплатформенный десктоп-клиент для веб-версий
+            Яндекс Телемоста и MAX: изолированные профили, вкладки, звонки,
+            демонстрация экрана, кодеки H.264/AAC и приватность. Windows-установщик
+            полностью офлайн — Python, PyQt6/QtWebEngine и кодеки уже внутри.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/wellpopoff/ChatHub/releases/download/v1.3.5/chathub-1.3.5-windows-installer.exe">Скачать для Windows</a>
+            <a class="btn" href="https://github.com/wellpopoff/ChatHub/releases/download/v1.3.5/chathub-1.3.5-linux-installer.run">Скачать для Linux</a>
+            <a class="btn" href="https://github.com/wellpopoff/ChatHub/releases/tag/v1.3.5">Релиз 1.3.5</a>
+          </div>
+          <p class="hint">Версия 1.3.5 · Windows-установщик ~220 МБ (офлайн) · Linux ~38 МБ · <a href="https://github.com/wellpopoff/ChatHub/releases">все релизы</a></p>
+          <div class="badges" aria-label="Ключевые особенности">
+            <span>Без телеметрии</span>
+            <span>Кодеки H.264/AAC</span>
+            <span>Профили и вкладки</span>
+            <span>Офлайн-установщик</span>
+            <span>Автообновление</span>
+          </div>
+        </div>
+        <figure class="hero-shot">
+          <a href="images/screenshots/01-main-telemost.png">
+            <img src="images/screenshots/01-main-telemost.png" alt="Главное окно Chat Hub: Яндекс Телемост, несколько демо-профилей и вкладок" width="1296" height="839">
+          </a>
+        </figure>
+      </div>
+      <div class="wrap stats" aria-label="Кратко о проекте">
+        <div class="stat"><strong>3 ОС</strong><span>Windows 10/11, Linux KDE Plasma 6, macOS Apple Silicon</span></div>
+        <div class="stat"><strong>H.264/AAC</strong><span>видео MP4 в чатах воспроизводится на всех платформах</span></div>
+        <div class="stat"><strong>Офлайн</strong><span>зависимости и кодеки уже в Windows-установщике</span></div>
+        <div class="stat"><strong>0 байт</strong><span>телеметрии: собственного сервера у приложения нет</span></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Возможности</h2>
+          <p>Всё для повседневной работы с двумя сервисами в одном окне — без смешивания аккаунтов и лишних следов.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+            <h3>Изолированные профили</h3>
+            <p>У каждого профиля собственные cookies, localStorage, IndexedDB, кэш Chromium, вкладки, настройки отображения и масштаб. Профили создаются, удаляются и переносятся вместе с папкой приложения.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 20V9"/></svg></div>
+            <h3>Вкладки Телемост/MAX</h3>
+            <p>Оба сервиса и несколько профилей одновременно, счётчики непрочитанных, переключение вкладок и отдельное действие «Вернуться в чат».</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></div>
+            <h3>Звонки и демонстрация экрана</h3>
+            <p>Камера, микрофон, выбор устройства. Демонстрация экрана с выбором конкретного экрана или окна, включая Wayland/xdg-desktop-portal и разрешения Screen Recording на macOS.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Приватность</h3>
+            <p>JS-щит и флаги Chromium убирают локальные IP из WebRTC/SDP и статистики, отключают WebGL, 3D-API, фоновые запросы и системные шрифты. Canvas оставлен рабочим для звонков MAX.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10l4 3-4 3M13 16h3"/></svg></div>
+            <h3>Кодеки H.264/AAC</h3>
+            <p>Видео MP4 в сообщениях воспроизводится: на Linux вшиты библиотеки ffmpeg, на Windows и macOS используется QtWebEngine 6.7.2 с проприетарными кодеками.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 20h14"/></svg></div>
+            <h3>Офлайн-установка</h3>
+            <p>Windows-установщик и portable ZIP содержат готовый runtime.zip с Python 3.12, PyQt6/QtWebEngine и кодеками — при установке ничего не скачивается.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5M20 12a8 8 0 01-14 5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div>
+            <h3>Автозагрузка и обновления</h3>
+            <p>Пункт «Запуск вместе с системой» на всех ОС и автообновление через GitHub Releases с проверкой SHA-256 и сохранением профилей.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div>
+            <h3>Диагностика и справка</h3>
+            <p>Журнал chathub.log, ZIP-архив диагностики (система, профили, медиа, сеть, портал, состояние страницы) и встроенная справка в приложении и установщике.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></div>
+            <h3>Портативный режим</h3>
+            <p>Кроме интеграции в систему с ярлыками доступна полностью портативная установка: UserData, config, журнал и кэш лежат в папке приложения.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Скриншоты</h2>
+          <p>Снято в изолированной песочнице с демо-профилями «Демо», «Работа» и «Личное». Щёлкните по изображению, чтобы открыть его в полном размере.</p>
+        </div>
+        <div class="gallery">
+          <figure class="wide">
+            <a href="images/screenshots/01-main-telemost.png"><img src="images/screenshots/01-main-telemost.png" alt="Главное окно Chat Hub: Телемост, несколько демо-профилей и вкладок" loading="lazy"></a>
+            <figcaption>Главное окно: несколько демо-профилей и вкладок, активен Телемост</figcaption>
+          </figure>
+          <figure>
+            <a href="images/screenshots/02-main-max.png"><img src="images/screenshots/02-main-max.png" alt="Главное окно Chat Hub: вкладка MAX со страницей входа" loading="lazy"></a>
+            <figcaption>Вкладка MAX — страница входа в демо-профиле</figcaption>
+          </figure>
+          <figure>
+            <a href="images/screenshots/03-view-menu.png"><img src="images/screenshots/03-view-menu.png" alt="Меню Вид: версия для ПК, мобильная версия, масштаб" loading="lazy"></a>
+            <figcaption>Меню «Вид»: версия для ПК / мобильная, масштаб</figcaption>
+          </figure>
+          <figure>
+            <a href="images/screenshots/04-system-menu.png"><img src="images/screenshots/04-system-menu.png" alt="Меню Система: справка, диагностика, журнал, автозагрузка, обновления" loading="lazy"></a>
+            <figcaption>Меню «Система»: справка, диагностика, журнал, автозагрузка, обновления</figcaption>
+          </figure>
+          <figure>
+            <a href="images/screenshots/05-profile-menu.png"><img src="images/screenshots/05-profile-menu.png" alt="Меню Профиль: новый профиль, удалить профиль, выход" loading="lazy"></a>
+            <figcaption>Меню «Профиль»: новый и удалить профиль, выход</figcaption>
+          </figure>
+          <figure>
+            <a href="images/screenshots/06-installer-welcome.png"><img src="images/screenshots/06-installer-welcome.png" alt="Установщик Chat Hub: приветствие" loading="lazy"></a>
+            <figcaption>Установщик Windows: приветствие — зависимости и кодеки уже внутри</figcaption>
+          </figure>
+          <figure>
+            <a href="images/screenshots/07-installer-location.png"><img src="images/screenshots/07-installer-location.png" alt="Установщик Chat Hub: выбор каталога" loading="lazy"></a>
+            <figcaption>Установщик: выбор каталога установки</figcaption>
+          </figure>
+          <figure>
+            <a href="images/screenshots/08-installer-check.png"><img src="images/screenshots/08-installer-check.png" alt="Установщик Chat Hub: проверка системы" loading="lazy"></a>
+            <figcaption>Установщик: проверка системы — интернет не требуется</figcaption>
+          </figure>
+          <figure>
+            <a href="images/screenshots/09-installer-options.png"><img src="images/screenshots/09-installer-options.png" alt="Установщик Chat Hub: режим установки, ярлыки, первый профиль" loading="lazy"></a>
+            <figcaption>Установщик: режим установки, ярлыки и первый профиль</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Быстрый старт</h2>
+          <p>Четыре шага до работы с Телемостом и MAX в одном окне.</p>
+        </div>
+        <div class="start-grid">
+          <div class="panel">
+            <h3>Первые шаги</h3>
+            <ol class="steps">
+              <li>Скачайте и запустите <strong>chathub-1.3.5-windows-installer.exe</strong> (Windows) или установщик для своей ОС — интернет при установке не нужен.</li>
+              <li>Создайте первый профиль и выберите мессенджеры: Телемост, MAX или оба.</li>
+              <li>Войдите в аккаунты во вкладках Телемоста и MAX.</li>
+              <li>Включите «Камера и микрофон» в меню «Безопасность» перед звонком и демонстрацией экрана.</li>
+            </ol>
+          </div>
+          <div class="panel">
+            <h3>Платформы и требования</h3>
+            <table>
+              <tbody>
+                <tr><td>Windows 10/11 x64</td><td>готовый офлайн-установщик и portable ZIP; Python не требуется</td></tr>
+                <tr><td>Linux</td><td>KDE Plasma 6 (Wayland/X11), Python 3.10+, системный PySide6 с Qt WebEngine 6.7+</td></tr>
+                <tr><td>macOS 12+ Apple Silicon</td><td>нативный интерфейс PyQt6; сборка .app/.dmg — на Mac</td></tr>
+                <tr><td>Данные</td><td>хранятся только локально; телеметрия отсутствует</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 18px;">
+          <h3>Проверка кодеков</h3>
+          <pre class="cmd"><code>REM Windows — из папки установки
+runtime\python.exe app.py --codec-check
+
+# macOS
+"Chat Hub.app/Contents/MacOS/Chat Hub" --codec-check
+
+# Linux — из папки приложения
+python3 app.py --codec-check</code></pre>
+          <p style="margin: 10px 0 0; color: var(--muted); font-size: 0.94rem;">Ожидается строка <code>CODECS {... "h264_aac":"probably" ...}</code> и код возврата 0.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Установка</h2>
+          <p>Готовые сборки публикуются в GitHub Releases. Рядом с файлами лежат контрольные суммы <code>.sha256</code>.</p>
+        </div>
+        <div class="download-grid">
+          <article class="download-card">
+            <h3>Windows 10/11 x64</h3>
+            <p><code>chathub-1.3.5-windows-installer.exe</code> · ~220 МБ · <strong>полностью офлайн</strong></p>
+            <p>Мастер установки: интеграция в систему (ярлыки, меню Пуск, запись удаления) или портативный режим. Внутри — Python 3.12, PyQt6/QtWebEngine 6.7.2 и кодеки H.264/AAC. Также доступны <code>chathub-1.3.5-windows.zip</code> (portable, ~184 МБ) и <code>chathub-1.3.5-windows.zip.sha256</code>.</p>
+            <div class="checksum"><span>SHA256</span><br>5b01222c1fb86a0c8314354d22136315045c382d28a331c70e5ca0147f64d841</div>
+            <div class="spacer"></div>
+            <a class="btn primary" href="https://github.com/wellpopoff/ChatHub/releases/download/v1.3.5/chathub-1.3.5-windows-installer.exe">Скачать установщик</a>
+          </article>
+          <article class="download-card">
+            <h3>Linux x86_64</h3>
+            <p><code>chathub-1.3.5-linux-installer.run</code> · ~38 МБ</p>
+            <p>Self-extracting Qt-мастер: проверяет и при необходимости ставит зависимости (PySide6/Qt WebEngine, Portal/PipeWire, pkexec), выбирает каталог и режим. В пакет вшиты библиотеки ffmpeg для видео H.264/AAC.</p>
+            <div class="checksum"><span>SHA256</span><br>86a5fdcdd7d8e563e182b0e913cae06497995c1f8364eb8803c6ba8ec5f6c287</div>
+            <div class="spacer"></div>
+            <a class="btn" href="https://github.com/wellpopoff/ChatHub/releases/download/v1.3.5/chathub-1.3.5-linux-installer.run">Скачать установщик</a>
+          </article>
+          <article class="download-card">
+            <h3>macOS 12+ Apple Silicon</h3>
+            <p><code>ChatHub-macOS-arm64.dmg</code> · сборка 1.3.1 · ~357 МБ</p>
+            <p>DMG содержит <strong>Chat Hub.app</strong> и <strong>Chat Hub Setup.app</strong> (интеграция/portable). Сборка 1.3.5 для macOS готовится на Apple Silicon; инструкции по сборке — в репозитории.</p>
+            <div class="spacer"></div>
+            <a class="btn" href="https://github.com/wellpopoff/ChatHub/releases/tag/v1.3.1">Открыть релиз 1.3.1</a>
+          </article>
+        </div>
+        <p class="note">
+          <strong>Важно:</strong> H.264/AAC — проприетарные кодеки, при распространении сборок учитывайте лицензионные требования. Сборки не подписаны сертификатами Microsoft/Apple — SmartScreen и Gatekeeper могут показать предупреждение. Проект не является официальным клиентом Яндекс Телемоста, MAX, Яндекса или VK.
+        </p>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Документация</h2>
+          <p>Описание, руководства пользователя, сборка и заметки к релизам — в репозитории на GitHub.</p>
+        </div>
+        <ul class="docs-links">
+          <li><a href="https://github.com/wellpopoff/ChatHub/blob/main/README.md">README — описание проекта</a></li>
+          <li><a href="https://github.com/wellpopoff/ChatHub/blob/main/docs/USER_GUIDE.md">Руководство пользователя</a></li>
+          <li><a href="https://github.com/wellpopoff/ChatHub/blob/main/docs/CODECS.md">Кодеки видео и QtWebEngine</a></li>
+          <li><a href="https://github.com/wellpopoff/ChatHub/blob/main/docs/BUILD_WINDOWS.md">Сборка для Windows</a></li>
+          <li><a href="https://github.com/wellpopoff/ChatHub/blob/main/docs/BUILD_LINUX.md">Сборка для Linux</a></li>
+          <li><a href="https://github.com/wellpopoff/ChatHub/blob/main/docs/BUILD_MACOS.md">Сборка для macOS</a></li>
+          <li><a href="https://github.com/wellpopoff/ChatHub/blob/main/docs/UPDATER.md">Автообновление</a></li>
+          <li><a href="https://github.com/wellpopoff/ChatHub/releases">Релизы и установщики</a></li>
+          <li><a href="https://github.com/wellpopoff/ChatHub/blob/main/LICENSE">Лицензия MIT</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p style="margin: 0; max-width: 62ch;">
+        Код Chat Hub распространяется по лицензии MIT. Сторонние компоненты
+        (Qt/PyQt6, QtWebEngine, ffmpeg, патчи кодеков Fsu0413) — под своими
+        лицензиями. Код и документация частично подготовлены с помощью ИИ под
+        управлением и проверкой автора.
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/wellpopoff/ChatHub" rel="noopener">GitHub</a>
+        <a href="https://github.com/wellpopoff/ChatHub/releases" rel="noopener">Релизы</a>
+        <a href="https://github.com/wellpopoff/ChatHub/issues" rel="noopener">Сообщить об ошибке</a>
+        <a href="https://github.com/wellpopoff/ChatHub/blob/main/LICENSE" rel="noopener">Лицензия</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
