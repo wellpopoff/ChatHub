@@ -347,7 +347,6 @@ def autostart_command(app_dir, platform: str | None = None) -> str:
 
 if __name__ == "__main__":
     import argparse
-    import sys
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--enable", action="store_true")
