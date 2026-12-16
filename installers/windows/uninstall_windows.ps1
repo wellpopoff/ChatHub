@@ -66,6 +66,16 @@ try {
         }
     }
 
+    # Автозагрузка (HKCU Run) — удаляем только запись, указывающую на этот каталог.
+    $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+    if (Test-Path $runKey) {
+        $runValue = (Get-ItemProperty -Path $runKey -Name "ChatHub" -ErrorAction SilentlyContinue).ChatHub
+        if (-not [string]::IsNullOrWhiteSpace($runValue) -and
+            $runValue.IndexOf($Target, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            Remove-ItemProperty -Path $runKey -Name "ChatHub" -ErrorAction SilentlyContinue
+        }
+    }
+
     # Запись в «Программах и компонентах».
     $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ChatHub"
     if (Test-Path $key) {

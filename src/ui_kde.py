@@ -766,6 +766,18 @@ def show_guide(window):
     dialog.show()
 
 
+def update_autostart_action(window):
+    """Обновляет галочку «Запуск вместе с системой» по фактическому состоянию."""
+    action = getattr(window, "action_autostart", None)
+    if action is None:
+        return
+    state_fn = getattr(window, "is_autostart_enabled", None)
+    enabled = bool(state_fn()) if callable(state_fn) else False
+    action.blockSignals(True)
+    action.setChecked(enabled)
+    action.blockSignals(False)
+
+
 def update_view_mode_action(window):
     """Обновляет галочки «Версия для ПК» / «Мобильная версия»."""
     desktop_action = getattr(window, "action_desktop_view", None)
@@ -983,6 +995,35 @@ def build_native_ui(window):
     window.action_open_log.setToolTip("Открыть chathub.log в системном просмотрщике")
     window.action_open_log.triggered.connect(lambda *_: window.open_log_file())
     system_menu.addAction(window.action_open_log)
+
+    system_menu.addSeparator()
+    window.action_autostart = QAction(
+        _icon("system-run", "preferences-system"), "Запуск вместе с системой", window
+    )
+    window.action_autostart.setCheckable(True)
+    window.action_autostart.setToolTip(
+        "Запускать Chat Hub при входе в систему (автозагрузка)"
+    )
+    window.action_autostart.triggered.connect(
+        lambda checked=False: window.set_autostart(bool(checked))
+    )
+    system_menu.addAction(window.action_autostart)
+    system_menu.aboutToShow.connect(
+        lambda: update_autostart_action(window)
+    )
+    update_autostart_action(window)
+    system_menu.addSeparator()
+    window.action_check_updates = QAction(
+        _icon("system-software-update", "software-update-available"),
+        "Проверить обновления…", window
+    )
+    window.action_check_updates.setToolTip(
+        "Проверить новые версии Chat Hub в GitHub Releases"
+    )
+    window.action_check_updates.triggered.connect(
+        lambda *_: window.check_updates(manual=True)
+    )
+    system_menu.addAction(window.action_check_updates)
     # Пункт обновления Chromium на Linux скрыт: PySide6/QtWebEngine системный.
 
     # --- Панель инструментов ---------------------------------------------

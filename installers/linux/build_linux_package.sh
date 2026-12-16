@@ -21,6 +21,8 @@ DOCS="$ROOT/docs"
 REQUIRED=(
     "$SRC/app.py"
     "$SRC/ui_kde.py"
+    "$SRC/updater.py"
+    "$SRC/autostart.py"
     "$ASSETS/chathub.png"
     "$ROOT/VERSION"
     "$SCRIPT_DIR/install_linux.sh"
@@ -44,7 +46,7 @@ chmod +x "$SCRIPT_DIR"/*.sh "$SCRIPT_DIR/installer_linux.py"
 rm -rf "$STAGE_DIR"
 mkdir -p "$STAGE_DIR" "$DIST_DIR"
 
-cp "$SRC/app.py" "$SRC/ui_kde.py" "$STAGE_DIR/"
+cp "$SRC/app.py" "$SRC/ui_kde.py" "$SRC/updater.py" "$SRC/autostart.py" "$STAGE_DIR/"
 cp "$ASSETS/chathub.png" "$STAGE_DIR/"
 cp "$ROOT/VERSION" "$STAGE_DIR/"
 for name in install_linux.sh update_linux.sh uninstall_linux.sh \

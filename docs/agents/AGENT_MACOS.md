@@ -12,7 +12,7 @@
 ## 1. Контекст
 
 Chat Hub — приложение для Яндекс Телемоста и MAX в одном окне.
-Версия — в файле `VERSION` (в этом релизе 1.3.1).
+Версия — в файле `VERSION` (в этом релизе 1.3.5).
 
 Структура:
 
@@ -105,7 +105,8 @@ dist/ChatHub-macOS-arm64.dmg
 
 В 1.3.0 мастер реализован по `docs/INSTALLER_MACOS.md`
 (`installer_macos.py` + `installer_gui.py` + `setup.spec`), в 1.3.1
-пересобран с проверкой кодеков H.264/AAC (15.12.2026). При повторной сборке
+пересобран с проверкой кодеков H.264/AAC (15.12.2026). В 1.3.5 нужно
+пересобрать и проверить обновление 1.3.4 → 1.3.5. При повторной сборке
 проверьте:
 
 - `installers/macos/installer_macos.py` — ядро;
@@ -138,6 +139,12 @@ CHATHUB_DATA_DIR="$DIR/data" \
 ```bash
 "dist/Chat Hub Setup.app/Contents/MacOS/Chat Hub Setup" --check
 ```
+
+## 7.1. Автообновление
+
+В 1.3.1 добавлено автообновление (`src/updater.py`): пункт «Система → Проверить обновления…», автопроверка GitHub Releases `wellpopoff/ChatHub`, подтверждение пользователя, SHA-256, helper в `app.py`. Убедитесь, что `updater` включён в `.app` (PyInstaller hidden import/анализ), и проверьте пункт меню. В 1.3.5 проверьте обновление 1.3.4 → 1.3.5 через GitHub Release. Подробно — `docs/UPDATER.md`.
+
+В 1.3.5 добавлена автозагрузка (`src/autostart.py`): пункт «Система → Запуск вместе с системой», `LaunchAgent` `ru.chathub.desktop.autostart.plist` в `~/Library/LaunchAgents`. Убедитесь, что `autostart` включён в hidden imports PyInstaller, и проверьте удаление plist при `--uninstall`.
 
 ## 8. Шаг 4. Подпись и notarization
 

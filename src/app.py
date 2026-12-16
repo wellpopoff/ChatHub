@@ -15,6 +15,9 @@ import threading
 import traceback
 import urllib.request
 import zipfile
+import queue
+import shlex
+from pathlib import Path
 
 # Встраиваемый Python для Windows (python312._pth) работает в изолированном
 # режиме: каталог скрипта не попадает в sys.path. Добавляем его вручную,
@@ -22,6 +25,9 @@ import zipfile
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
+
+import updater
+import autostart
 
 # КРИТИЧЕСКИ ВАЖНО ДЛЯ ИЗОЛЯЦИИ ПК, KUBUNTU/WINDOWS И ОБХОДА VPN/ПРОКСИ:
 # 1. Отключаем аппаратное ускорение WebEngine только на Linux; на Windows и macOS
@@ -119,7 +125,8 @@ from PyQt6.QtCore import (QUrl, Qt, QPoint, QEvent, QTimer, QSettings,
                           QEventLoop, qInstallMessageHandler, qVersion)
 from PyQt6.QtWidgets import (QApplication, QMainWindow,
                              QInputDialog, QMessageBox,
-                             QSystemTrayIcon, QMenu, QFileDialog)
+                             QSystemTrayIcon, QMenu, QFileDialog,
+                             QProgressDialog)
 from PyQt6.QtGui import (QAction, QIcon, QPixmap, QPainter, QColor,
                          QPolygon, QDesktopServices, QPalette)
 from PyQt6.QtWebEngineWidgets import QWebEngineView
@@ -1882,6 +1889,377 @@ class ChatHubApp(QMainWindow):
             vpn_widget = getattr(self, "_vpn_status_widget", None)
             if vpn_widget is not None:
                 vpn_widget.setPalette(QPalette())
+
+        # --- Автообновление -------------------------------------------------
+        self._update_busy = False
+        self._update_downloading = False
+        self._update_info = None
+        self._update_temp_dir = None
+        self._update_cancel_event = None
+        self._update_progress_dialog = None
+        self._update_check_queue = queue.Queue()
+        self._update_download_queue = queue.Queue()
+        self._update_progress_queue = queue.Queue()
+        self._update_poll_timer = QTimer(self)
+        self._update_poll_timer.timeout.connect(self._poll_update_check)
+        self._update_download_timer = QTimer(self)
+        self._update_download_timer.timeout.connect(self._poll_update_download)
+        QTimer.singleShot(12000, self._auto_check_updates)
+        self._update_daily_timer = QTimer(self)
+        self._update_daily_timer.timeout.connect(self._auto_check_updates)
+        self._update_daily_timer.start(24 * 60 * 60 * 1000)
+
+    # --- Автозагрузка при входе в систему ----------------------------------
+    def is_autostart_enabled(self) -> bool:
+        try:
+            return autostart.is_enabled(self.app_dir)
+        except Exception as exc:  # noqa: BLE001
+            log_line(f"Autostart: state check failed: {exc}")
+            return False
+
+    def set_autostart(self, enabled: bool) -> bool:
+        enabled = bool(enabled)
+        try:
+            autostart.set_enabled(enabled, self.app_dir)
+        except Exception as exc:  # noqa: BLE001
+            action_word = "включить" if enabled else "выключить"
+            log_line(f"Autostart: failed to {'enable' if enabled else 'disable'}: {exc}")
+            QMessageBox.warning(
+                self, "Автозагрузка",
+                f"Не удалось {action_word} автозагрузку.\n{exc}"
+            )
+            native_ui.update_autostart_action(self)
+            return False
+        log_line(f"Autostart: {'enabled' if enabled else 'disabled'}")
+        native_ui.update_autostart_action(self)
+        return True
+
+    # --- Автообновление из GitHub Releases ---------------------------------
+    def _update_setting_bool(self, key: str, default: bool) -> bool:
+        value = app_settings().value(key, default)
+        if isinstance(value, bool):
+            return value
+        return str(value).strip().lower() in ("1", "true", "yes", "on", "да")
+
+    def _auto_check_updates(self):
+        if self._update_busy or self._update_downloading:
+            return
+        if not self._update_setting_bool("updates/auto_check", True):
+            return
+        self.check_updates(manual=False)
+
+    def check_updates(self, manual: bool = False):
+        if self._update_busy or self._update_downloading:
+            if manual:
+                QMessageBox.information(
+                    self, "Обновление",
+                    "Проверка или загрузка обновления уже выполняется."
+                )
+            return
+        if not manual and not self._update_setting_bool("updates/auto_check", True):
+            return
+        self._update_busy = True
+        configured_repo = str(
+            app_settings().value("updates/repo", "") or ""
+        ).strip()
+        if manual:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        threading.Thread(
+            target=self._update_check_worker,
+            args=(manual, configured_repo),
+            daemon=True,
+        ).start()
+        self._update_poll_timer.start(150)
+
+    def _update_check_worker(self, manual: bool, repo: str = ""):
+        try:
+            info = updater.check_for_update(
+                self.app_dir, repo=repo or None
+            )
+        except Exception as exc:  # noqa: BLE001
+            self._update_check_queue.put(("error", manual, str(exc)))
+        else:
+            self._update_check_queue.put(("ok", manual, info))
+
+    def _poll_update_check(self):
+        try:
+            kind, manual, payload = self._update_check_queue.get_nowait()
+        except queue.Empty:
+            return
+        self._update_poll_timer.stop()
+        self._update_busy = False
+        if manual:
+            QApplication.restoreOverrideCursor()
+        if kind == "error":
+            log_line(f"Updates: check failed: {payload}")
+            if manual:
+                hint = ""
+                if "соединени" in payload.lower() or "github api" in payload.lower():
+                    hint = "\n\nПроверьте подключение к интернету."
+                QMessageBox.warning(
+                    self, "Обновление",
+                    f"Не удалось проверить обновления.\n{payload}{hint}"
+                )
+            return
+        info = payload
+        if info is None:
+            current = updater.read_version(self.app_dir)
+            if manual:
+                QMessageBox.information(
+                    self, "Обновление",
+                    f"Установлена последняя версия Chat Hub {current}."
+                )
+            else:
+                log_line(f"Updates: latest version {current}")
+            return
+        skipped = str(app_settings().value("updates/skipped_version", "") or "")
+        if not manual and skipped == info.version:
+            return
+        self._prompt_update(info, manual)
+
+    def _prompt_update(self, info, manual: bool):
+        current = updater.read_version(self.app_dir)
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setWindowTitle("Доступно обновление")
+        box.setText(f"Доступна версия Chat Hub {info.version}.")
+        box.setInformativeText(
+            f"Установлена версия {current}.\n"
+            "Скачать и установить обновление сейчас?"
+        )
+        if info.notes:
+            box.setDetailedText(info.notes)
+        update_btn = box.addButton("Обновить", QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("Позже", QMessageBox.ButtonRole.RejectRole)
+        skip_btn = box.addButton(
+            "Пропустить версию", QMessageBox.ButtonRole.DestructiveRole
+        )
+        box.setDefaultButton(update_btn)
+        box.exec()
+        clicked = box.clickedButton()
+        if clicked is skip_btn:
+            settings = app_settings()
+            settings.setValue("updates/skipped_version", info.version)
+            settings.sync()
+            log_line(f"Updates: skipped {info.version}")
+        elif clicked is update_btn:
+            self._start_update_download(info)
+
+    def _start_update_download(self, info):
+        if self._update_downloading:
+            return
+        self._update_downloading = True
+        self._update_info = info
+        self._update_temp_dir = updater.make_temp_dir()
+        self._update_cancel_event = threading.Event()
+
+        dialog = QProgressDialog("Загрузка обновления…", "Отмена", 0, 100, self)
+        dialog.setWindowTitle("Обновление Chat Hub")
+        dialog.setWindowModality(Qt.WindowModality.WindowModal)
+        dialog.setMinimumDuration(0)
+        dialog.setAutoClose(False)
+        dialog.setAutoReset(False)
+        dialog.setValue(0)
+        dialog.canceled.connect(self._cancel_update_download)
+        dialog.show()
+        self._update_progress_dialog = dialog
+
+        threading.Thread(
+            target=self._update_download_worker,
+            args=(info, self._update_temp_dir, self._update_cancel_event),
+            daemon=True,
+        ).start()
+        self._update_download_timer.start(100)
+
+    def _cancel_update_download(self):
+        if self._update_cancel_event is not None:
+            self._update_cancel_event.set()
+        if self._update_progress_dialog is not None:
+            self._update_progress_dialog.setLabelText("Отмена загрузки…")
+
+    def _update_download_worker(self, info, temp_dir, cancel_event):
+        def progress(done, total):
+            self._update_progress_queue.put((done, total))
+        try:
+            path = updater.download_asset(
+                info, temp_dir, progress=progress, cancel_event=cancel_event
+            )
+        except updater.UpdateCancelled as exc:
+            self._update_download_queue.put(("cancel", str(exc)))
+        except Exception as exc:  # noqa: BLE001
+            self._update_download_queue.put(("error", str(exc)))
+        else:
+            self._update_download_queue.put(("ok", str(path)))
+
+    def _poll_update_download(self):
+        dialog = self._update_progress_dialog
+        while True:
+            try:
+                done, total = self._update_progress_queue.get_nowait()
+            except queue.Empty:
+                break
+            if dialog is not None:
+                if total > 0:
+                    dialog.setRange(0, 100)
+                    dialog.setValue(min(100, int(done * 100 / total)))
+                    dialog.setLabelText(
+                        f"Загрузка обновления… {done / 1048576:.1f} / "
+                        f"{total / 1048576:.1f} МБ"
+                    )
+                else:
+                    dialog.setRange(0, 0)
+                    dialog.setLabelText(
+                        f"Загрузка обновления… {done / 1048576:.1f} МБ"
+                    )
+        try:
+            kind, payload = self._update_download_queue.get_nowait()
+        except queue.Empty:
+            return
+        self._update_download_timer.stop()
+        if dialog is not None:
+            dialog.close()
+            self._update_progress_dialog = None
+        self._update_downloading = False
+        if kind == "cancel":
+            updater.cleanup_temp_dir(self._update_temp_dir)
+            self._update_temp_dir = None
+            log_line("Updates: download cancelled")
+            return
+        if kind == "error":
+            updater.cleanup_temp_dir(self._update_temp_dir)
+            self._update_temp_dir = None
+            log_line(f"Updates: download failed: {payload}")
+            QMessageBox.warning(
+                self, "Обновление",
+                f"Не удалось скачать обновление.\n{payload}"
+            )
+            return
+        asset_path = Path(payload)
+        log_line(f"Updates: downloaded {asset_path}")
+        self._apply_update(self._update_info, asset_path, self._update_temp_dir)
+
+    def _apply_update(self, info, asset_path: Path, temp_dir: Path):
+        QMessageBox.information(
+            self, "Обновление",
+            f"Обновление {info.version} скачано.\n"
+            "Chat Hub сейчас закроется, установит обновление и запустится снова."
+        )
+        if not self._launch_update_helper(info, asset_path, temp_dir):
+            QMessageBox.warning(
+                self, "Обновление",
+                "Не удалось запустить установку обновления. "
+                "Файл сохранён: " + str(asset_path)
+            )
+            log_line("Updates: failed to start helper")
+            return
+        log_line(f"Updates: applying {info.version}")
+        self.quit_app()
+
+    def _launch_update_helper(self, info, asset_path: Path, temp_dir: Path) -> bool:
+        try:
+            if sys.platform.startswith("linux"):
+                return self._launch_update_helper_linux(asset_path, temp_dir)
+            if sys.platform == "win32":
+                return self._launch_update_helper_windows(asset_path, temp_dir)
+            if sys.platform == "darwin":
+                return self._launch_update_helper_macos(asset_path, temp_dir)
+        except Exception as exc:  # noqa: BLE001
+            log_line(f"Updates: helper error: {exc}")
+        return False
+
+    def _launch_update_helper_linux(self, asset_path: Path, temp_dir: Path) -> bool:
+        app_dir = os.path.abspath(self.app_dir)
+        portable = os.path.exists(os.path.join(app_dir, ".portable"))
+        cmd = ["bash", str(asset_path), "--auto", "--dir", app_dir, "--no-run"]
+        if portable:
+            cmd.append("--portable")
+        cmd_line = " ".join(shlex.quote(part) for part in cmd)
+        script = temp_dir / "apply_update.sh"
+        log = os.path.join(app_dir, "update.log")
+        script.write_text(
+            "#!/bin/bash\n"
+            f"while kill -0 {os.getpid()} 2>/dev/null; do sleep 1; done\n"
+            f"{cmd_line} >> {shlex.quote(log)} 2>&1\n"
+            f"exec {shlex.quote(os.path.join(app_dir, 'run_linux.sh'))}\n",
+            encoding="utf-8",
+        )
+        script.chmod(0o700)
+        subprocess.Popen(
+            ["/bin/bash", str(script)],
+            start_new_session=True,
+            close_fds=True,
+        )
+        return True
+
+    def _launch_update_helper_windows(self, asset_path: Path, temp_dir: Path) -> bool:
+        app_dir = os.path.abspath(self.app_dir)
+        portable = os.path.exists(os.path.join(app_dir, ".portable"))
+        cmd = [str(asset_path), "--auto", "--dir", app_dir, "--no-run"]
+        if portable:
+            cmd.append("--portable")
+        cmd_line = subprocess.list2cmdline(cmd)
+        log = os.path.join(app_dir, "update.log")
+        run_bat = os.path.join(app_dir, "start_windows.bat")
+        script = temp_dir / "apply_update.bat"
+        script.write_text(
+            "@echo off\r\n"
+            f'powershell -NoProfile -Command "Wait-Process -Id {os.getpid()} '
+            '-Timeout 60 -ErrorAction SilentlyContinue" >nul 2>&1\r\n'
+            f'{cmd_line} >> "{log}" 2>&1\r\n'
+            f'start "" "{run_bat}"\r\n',
+            encoding="utf-8",
+        )
+        creationflags = 0
+        for flag in ("DETACHED_PROCESS", "CREATE_NEW_PROCESS_GROUP"):
+            creationflags |= getattr(subprocess, flag, 0)
+        subprocess.Popen(
+            ["cmd", "/c", str(script)],
+            creationflags=creationflags,
+            close_fds=True,
+        )
+        return True
+
+    def _launch_update_helper_macos(self, asset_path: Path, temp_dir: Path) -> bool:
+        if not getattr(sys, "frozen", False):
+            return False
+        exe = Path(os.path.realpath(sys.executable))
+        bundle = None
+        for parent in exe.parents:
+            if parent.suffix == ".app":
+                bundle = str(parent)
+                break
+        if not bundle:
+            return False
+        script = temp_dir / "apply_update.sh"
+        script.write_text(
+            "#!/bin/bash\n"
+            f"while kill -0 {os.getpid()} 2>/dev/null; do sleep 1; done\n"
+            "MNT=$(mktemp -d /tmp/chathub-update-mnt.XXXXXX)\n"
+            f"hdiutil attach -nobrowse -readonly -mountpoint \"$MNT\" "
+            f"{shlex.quote(str(asset_path))} >/dev/null\n"
+            f'DEST={shlex.quote(bundle)}\n'
+            'SRC="$MNT/Chat Hub.app"\n'
+            'if [ -d "$SRC" ]; then\n'
+            '  OLD="$DEST.old.$$"\n'
+            '  mv "$DEST" "$OLD" || exit 1\n'
+            '  if ditto "$SRC" "$DEST"; then\n'
+            '    xattr -cr "$DEST" >/dev/null 2>&1\n'
+            '    rm -rf "$OLD"\n'
+            '    open "$DEST"\n'
+            '  else\n'
+            '    rm -rf "$DEST"; mv "$OLD" "$DEST"; open "$DEST"\n'
+            '  fi\n'
+            'fi\n'
+            'hdiutil detach "$MNT" >/dev/null 2>&1\n',
+            encoding="utf-8",
+        )
+        script.chmod(0o700)
+        subprocess.Popen(
+            ["/bin/bash", str(script)],
+            start_new_session=True,
+            close_fds=True,
+        )
+        return True
 
     def sync_window_active_state(self, is_active: bool):
         """Информирует каждую веб-страницу, активна ли именно её вкладка.

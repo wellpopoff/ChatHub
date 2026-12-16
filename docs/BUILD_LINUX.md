@@ -1,6 +1,6 @@
 # Chat Hub — сборка для Linux
 
-Актуальная версия: **1.3.1**. Сборка выполняется на Linux с KDE Plasma 6
+Актуальная версия: **1.3.5**. Сборка выполняется на Linux с KDE Plasma 6
 (проверено на Fedora 45 / Wayland).
 
 ## Структура
@@ -69,7 +69,7 @@ dist/chathub-<версия>-linux-installer.run.sha256
   копируется в каталог установки и открывается из приложения.
 - В пакеты включается каталог `ffmpeg/` с вшитыми кодеками (бинарные
   `installers/linux/ffmpeg/*.so*` не хранятся в git — скачайте
-  `chathub-1.3.1-linux-ffmpeg.tar.gz` из GitHub Releases и распакуйте в
+  `chathub-1.3.5-linux-ffmpeg.tar.gz` из GitHub Releases и распакуйте в
   `installers/linux`, см. `docs/GITHUB_RELEASE.md`)
   (`installers/linux/ffmpeg`), чтобы видео не зависело от системных кодеков.
 
@@ -83,26 +83,26 @@ bash installers/linux/build_linux_installer.sh
 
 ```bash
 cd dist
-sha256sum -c chathub-1.3.1-linux.tar.gz.sha256
-sha256sum -c chathub-1.3.1-linux-installer.run.sha256
+sha256sum -c chathub-1.3.5-linux.tar.gz.sha256
+sha256sum -c chathub-1.3.5-linux-installer.run.sha256
 
 # проверка системы
-bash chathub-1.3.1-linux-installer.run --check
+bash chathub-1.3.5-linux-installer.run --check
 
 # установка во временный каталог
-HOME=/tmp/chathub-test bash chathub-1.3.1-linux-installer.run \
+HOME=/tmp/chathub-test bash chathub-1.3.5-linux-installer.run \
     --auto --dir /tmp/chathub-install --no-run --no-desktop --no-launcher
 
 # портативная установка: без ярлыков и записей вне папки
-HOME=/tmp/chathub-test bash chathub-1.3.1-linux-installer.run \
+HOME=/tmp/chathub-test bash chathub-1.3.5-linux-installer.run \
     --auto --portable --dir /tmp/chathub-portable --no-run
 ```
 
 Установка из tar-пакета:
 
 ```bash
-tar -xzf dist/chathub-1.3.1-linux.tar.gz -C /tmp
-cd /tmp/chathub-1.3.1-linux
+tar -xzf dist/chathub-1.3.5-linux.tar.gz -C /tmp
+cd /tmp/chathub-1.3.5-linux
 bash install_linux.sh
 ```
 
@@ -136,14 +136,14 @@ bash installers/linux/build_linux_package.sh
 ## Установка на этом ПК
 
 ```bash
-bash dist/chathub-1.3.1-linux-installer.run
+bash dist/chathub-1.3.5-linux-installer.run
 ```
 
 или
 
 ```bash
-tar -xzf dist/chathub-1.3.1-linux.tar.gz -C /tmp
-cd /tmp/chathub-1.3.1-linux
+tar -xzf dist/chathub-1.3.5-linux.tar.gz -C /tmp
+cd /tmp/chathub-1.3.5-linux
 bash install_linux.sh
 ```
 

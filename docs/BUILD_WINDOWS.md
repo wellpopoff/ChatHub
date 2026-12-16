@@ -1,11 +1,12 @@
 # Chat Hub — сборка для Windows
 
-Актуальная версия: **1.3.1** (см. `VERSION`).
+Актуальная версия: **1.3.5** (см. `VERSION`).
 Сборка выполняется на Windows 10/11 x64.
 
-Оба артефакта 1.3.1 пересобраны 15.12.2026: `chathub-1.3.1-windows.zip` и
+В 1.3.1 оба артефакта были пересобраны 15.12.2026: `chathub-1.3.1-windows.zip` и
 `ChatHubSetup.exe` (Qt-установщик из `installers\windows\installer_windows.py`
-+ `installer_gui.py`), с патчем кодеков H.264/AAC.
++ `installer_gui.py`), с патчем кодеков H.264/AAC. Для 1.3.5 их нужно
+пересобрать с новым `VERSION`.
 
 ## Что получится
 
@@ -23,6 +24,8 @@ chathub-<версия>-windows\
 ├── app.py
 ├── ui_kde.py
 ├── ui_desktop.py
+├── updater.py
+├── autostart.py
 ├── chathub.png
 ├── chathub.ico
 ├── VERSION

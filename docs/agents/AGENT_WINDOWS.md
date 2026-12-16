@@ -12,7 +12,7 @@
 ## 1. Контекст
 
 Chat Hub — приложение для Яндекс Телемоста и MAX в одном окне.
-Версия — в файле `VERSION` (в этом релизе 1.3.1).
+Версия — в файле `VERSION` (в этом релизе 1.3.5).
 
 Структура проекта:
 
@@ -112,7 +112,7 @@ dist\chathub-<версия>-windows.zip.sha256
 ## 7. Шаг 3. Qt-установщик
 
 Установщик уже реализован в 1.3.0 по `docs/INSTALLER_WINDOWS.md`
-(`installer_windows.py`, `installer_gui.py`). В 1.3.1 нужно пересобрать и
+(`installer_windows.py`, `installer_gui.py`). В 1.3.5 нужно пересобрать и
 проверить его. Минимальный состав:
 
 - `installers\windows\installer_windows.py` — ядро:
@@ -152,6 +152,12 @@ PyQt6/PyInstaller и собирает `dist\ChatHubSetup.exe` с payload `src`,
 `assets`, `docs`, `installers\windows`, `VERSION`. Ручная команда должна
 использовать реальный файл `installers\windows\installer_gui.py`
 (`installer_windows_gui.py` — старое имя из ранней версии инструкции).
+
+## 7.1. Автообновление
+
+В 1.3.1 добавлено автообновление (`src/updater.py`): пункт «Система → Проверить обновления…», автопроверка GitHub Releases `wellpopoff/ChatHub`, подтверждение пользователя, SHA-256, helper в `app.py`. Убедитесь, что `updater.py` попал в payload/установленное приложение, и проверьте пункт меню и `--codec-check` после сборки. В 1.3.5 проверьте обновление 1.3.4 → 1.3.5 через GitHub Release. Подробно — `docs/UPDATER.md`.
+
+В 1.3.5 добавлена автозагрузка (`src/autostart.py`): пункт «Система → Запуск вместе с системой», запись `ChatHub` в `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Убедитесь, что `autostart.py` попал в payload установщика и portable-пакет, а `uninstall_windows.ps1` удаляет запись при удалении.
 
 ## 8. Шаг 4. Проверка функций
 

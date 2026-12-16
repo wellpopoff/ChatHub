@@ -34,6 +34,8 @@ set "ZIP=%ROOT%\dist\chathub-%VERSION%-windows.zip"
 if not exist "%SRC%\app.py"       goto :missing
 if not exist "%SRC%\ui_kde.py"    goto :missing
 if not exist "%SRC%\ui_desktop.py" goto :missing
+if not exist "%SRC%\updater.py" goto :missing
+if not exist "%SRC%\autostart.py" goto :missing
 if not exist "%ASSETS%\chathub.png" goto :missing
 if not exist "%ASSETS%\chathub.ico" goto :missing
 if not exist "%WIN%\setup_windows.bat" goto :missing
@@ -62,6 +64,8 @@ if not exist "%PKG%" (
 copy /y "%SRC%\app.py"        "%PKG%\" >nul || goto :copy_error
 copy /y "%SRC%\ui_kde.py"     "%PKG%\" >nul || goto :copy_error
 copy /y "%SRC%\ui_desktop.py" "%PKG%\" >nul || goto :copy_error
+copy /y "%SRC%\updater.py"     "%PKG%\" >nul || goto :copy_error
+copy /y "%SRC%\autostart.py"  "%PKG%\" >nul || goto :copy_error
 copy /y "%ASSETS%\chathub.png" "%PKG%\" >nul || goto :copy_error
 copy /y "%ASSETS%\chathub.ico" "%PKG%\" >nul || goto :copy_error
 copy /y "%ROOT%\VERSION"       "%PKG%\" >nul || goto :copy_error

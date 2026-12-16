@@ -1,12 +1,12 @@
 # Chat Hub — сборка macOS (Apple Silicon)
 
 Подробная инструкция: как собрать `Chat Hub.app`, `Chat Hub Setup.app` и
-`ChatHub-macOS-arm64.dmg` из исходников. Версия: **1.3.1**.
+`ChatHub-macOS-arm64.dmg` из исходников. Версия: **1.3.5**.
 
 Сборка выполняется **только на Mac с Apple Silicon (arm64)**. На Intel Mac и
 на Linux получить рабочий `.app` этим скриптом нельзя.
 
-Сборка 1.3.1 с кодеками H.264/AAC пересобрана и проверена 15.12.2026 на
+Сборка 1.3.1 с кодеками H.264/AAC была пересобрана и проверена 15.12.2026 на
 macOS 27.2.1 / arm64: Qt-мастер (`installers/macos/installer_macos.py`,
 `installer_gui.py`, `setup.spec`) теперь проверяет кодеки и входит в
 `build_macos.command`. Инструкция ниже описывает повторную сборку с нуля.
@@ -45,14 +45,16 @@ uname -m
 | `src/app.py` | приложение |
 | `src/ui_kde.py` | общий слой вкладок/справки (используется и на macOS) |
 | `src/ui_desktop.py` | нативный интерфейс macOS |
+| `src/updater.py` | автообновление через GitHub Releases |
+| `src/autostart.py` | автозагрузка при входе в систему |
 | `installers/macos/chathub.spec` | спецификация PyInstaller |
 | `installers/macos/setup.spec` | спецификация `Chat Hub Setup.app` |
 | `installers/macos/installer_macos.py` | ядро/CLI установщика |
 | `installers/macos/installer_gui.py` | Qt-мастер установки |
 | `installers/macos/build_macos.command` | скрипт сборки |
-| `installers/macos/codecs/qt672-macos-codecs.tar.xz` | патч QtWebEngine 6.7.2 с кодеками H.264/AAC (обязателен для 1.3.1) |
+| `installers/macos/codecs/qt672-macos-codecs.tar.xz` | патч QtWebEngine 6.7.2 с кодеками H.264/AAC (обязателен для 1.3.1+) |
 | `assets/chathub.png` | исходник иконки |
-| `VERSION` | версия (`1.3.1`) |
+| `VERSION` | версия (`1.3.5`) |
 | `docs/FUNCTIONALITY.md`, `docs/USER_GUIDE.md` | документация (не обязательна для сборки) |
 
 Если папка ещё не синхронизирована на Mac, перенесите её архивом
@@ -171,7 +173,7 @@ dist/ChatHub-macOS-arm64.dmg
 > (`docs/GITHUB_RELEASE.md`) и положите в `installers/macos/codecs/`.
 
 Официальные колёса `PyQt6-WebEngine` не содержат проприетарных H.264/AAC,
-поэтому сборка 1.3.1 использует кодек-патч
+поэтому сборка 1.3.x использует кодек-патч
 `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ, SHA-256
 `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`) —
 четыре WebEngine-фреймворка из Qt 6.7.2 macOS Universal Fsu0413 (`q6_7mal`,
@@ -375,7 +377,7 @@ xcrun stapler staple "dist/Chat Hub.app"
 
 ## 11. Обновление встроенного Chromium
 
-Встроенный Chromium — часть QtWebEngine. В macOS-сборке 1.3.1 он
+Встроенный Chromium — часть QtWebEngine. В macOS-сборке 1.3.x он
 зафиксирован на Qt 6.7.2 вместе с кодек-патчем H.264/AAC, поэтому пункт
 **«Система» → «Проверить обновление Chromium…»** скрыт: pip-обновление
 заменило бы QtWebEngine на официальное колесо без проприетарных кодеков.

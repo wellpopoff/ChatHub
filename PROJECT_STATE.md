@@ -1,12 +1,13 @@
 # ChatHub — состояние проекта для продолжения работы
 
-Дата снимка: 15.12.2026. Версия: **1.3.1**.
+Дата снимка: 16.12.2026. Версия: **1.3.5**.
 
 Инструкция для новой сессии/агента: `AGENTS.md` (читается автоматически).
 
 ## Структура
 
-- `src/app.py` — основная логика: WebEngine, профили, приватность, VPN, уведомления, отображение, журнал, диагностика, обновление Chromium.
+- `src/app.py` — основная логика: WebEngine, профили, приватность, VPN, уведомления, отображение, журнал, диагностика, обновление Chromium, автообновление.
+- `src/updater.py` — GitHub Releases API, версии, SHA-256, загрузка обновлений.
 - `src/ui_kde.py` — интерфейс KDE Plasma 6 + общие функции (вкладки, справка, выбор источника экрана).
 - `src/ui_desktop.py` — интерфейс Windows 11 / macOS; переиспользует `ui_kde`.
 - `assets/` — иконки `chathub.png`, `chathub.ico`.
@@ -25,13 +26,13 @@
   `.gitignore`, `.gitattributes`, шаблоны issue и
   `.github/workflows/ci.yml` (проверка синтаксиса Python/shell и гигиены
   репозитория). Инструкция по публикации и релизу —
-  `docs/GITHUB_RELEASE.md`, заметки релиза — `docs/releases/1.3.1.md`.
+  `docs/GITHUB_RELEASE.md`, заметки релиза — `docs/releases/1.3.5.md`.
 - В git хранятся только исходники, документация, скрипты и небольшие
   текстовые ассеты. Исключены через `.gitignore`: `dist/`, `build/`,
   `.venv*`, `__pycache__/`, `*.log`, `.DS_Store`, архивы кодеков
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
-  Releases (v1.3.1). `dist/ChatHub-macOS-arm64.dmg` и остальные крупные
+  Releases (v1.3.5). `dist/ChatHub-macOS-arm64.dmg` и остальные крупные
   файлы остаются локально для загрузки в релиз.
 - Локальный git-репозиторий инициализирован (`main`, первый коммит), без
   удалённого `origin`; отправка на GitHub не выполнялась. Команды создания
@@ -56,7 +57,7 @@
 - Qt-установщик: `installers/windows/installer_windows.py`, `installer_gui.py`, `build_windows_installer.bat` → `dist\ChatHubSetup.exe`; режимы «интеграция»/«portable», встроенный `GUIDE.md`.
 - **Плавное видео на Windows** — 15.12.2026: `--disable-gpu/--disable-gpu-compositing/--disable-software-rasterizer` теперь только на Linux; на Windows включены GPU-ускорение и `--enable-accelerated-video-decode` (иначе MP4 H.264/AAC декодировался программно и тормозил). WebGL/3D-API по-прежнему отключены.
 - **Кодеки H.264/AAC** — 15.12.2026: официальные колёса `PyQt6-WebEngine` собраны без проприетарных кодеков (в 6.140.1 `canPlayType` для H.264/AAC пустой). В Windows-сборку добавлен патч `installers/windows/codecs/qt672-codecs.zip` — файлы QtWebEngine 6.7.2 из сборки Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON`. Версии зафиксированы: `PyQt6==6.7.1`, `PyQt6-Qt6==6.7.2`, `PyQt6-WebEngine==6.7.0`, `PyQt6-WebEngine-Qt6==6.7.2`; `setup_windows.bat` и `installer_windows.py` применяют патч в `runtime\Lib\site-packages\PyQt6\Qt6`, маркер `runtime\.chathub-codecs`. Проверено: `canPlayType` → `probably`, реальный MP4 H.264+AAC проигрывается (`readyState=4`, 320×240, без ошибок). Подробности — `installers/windows/codecs/README.md`.
-- Статус: **1.3.1 собраны и проверены на Windows 11 x64**: `dist\chathub-1.3.1-windows.zip` (с `codecs\qt672-codecs.zip`) и `dist\ChatHubSetup.exe` (в payload входит патч кодеков); портативная установка через оба способа и тест кодеков пройдены.
+- Статус: **1.3.1 собраны и проверены на Windows 11 x64**: `dist\chathub-1.3.1-windows.zip`; **для 1.3.5 пересобрать** `chathub-1.3.5-windows.zip` (с `codecs\qt672-codecs.zip`) и `dist\ChatHubSetup.exe` (в payload входит патч кодеков); портативная установка через оба способа и тест кодеков пройдены.
 - Инструкции: `docs/BUILD_WINDOWS.md`, `docs/INSTALLER_WINDOWS.md`.
 - Обновление Chromium: пункт «Проверить обновление Chromium…» скрыт (стек PyQt6/Qt 6.7.2 зафиксирован под кодеки H.264/AAC).
 
@@ -74,7 +75,7 @@
 - При старте приложение проверяет `CGPreflightScreenCaptureAccess()` и
   запрашивает доступ к записи экрана; в диалоге выбора источника при пустом
   списке есть кнопка «Открыть настройки».
-- **1.3.1 собрана 15.12.2026 на macOS 27.2.1 / arm64 с кодеками H.264/AAC**:
+- **1.3.1 собрана 15.12.2026 на macOS 27.2.1 / arm64 с кодеками H.264/AAC**; **для 1.3.5 пересобрать**:
   `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ, SHA-256
   `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`,
   Qt 6.7.2 macOS Universal Fsu0413, `q6_7mal` с
@@ -141,7 +142,7 @@
 ## Открытые задачи
 
 1. **Ubuntu KDE, демонстрация экрана: «нет источников»**. Установщик ставит `xdg-desktop-portal-kde`/`pipewire`; проверить после перезахода в сеанс и сравнить Wayland/X11. Состояние портала попадает в `portal.txt`.
-2. **Проверить macOS 1.3.1 на чистой ОС**: установка из DMG/мастера в
+2. **Пересобрать macOS 1.3.5 и проверить на чистой ОС**: установка из DMG/мастера в
    `/Applications` и portable, TCC (микрофон/камера/экран), звонок MAX,
    демонстрация экрана и реальное воспроизведение MP4 H.264/AAC.
 3. **Проверить Windows-установщик на чистой VM без Python** и подписать
@@ -170,6 +171,10 @@
 - **Qt-установщик для Linux** — 1.3.0. `installer_linux.py` (ядро/CLI), `installer_gui.py` (мастер), `installer_bootstrap.sh`, self-extracting `.run`. Мастер проверяет систему, ставит недостающие пакеты через pkexec, даёт выбрать каталог и режим (интеграция/portable), обновляет с сохранением `UserData`, создаёт профиль. CLI: `--check`, `--auto`, `--text`, `--portable`. Встроенное руководство: `docs/guides/LINUX.md` → `GUIDE.md`.
 - **Встроенные руководства** — `docs/guides/{LINUX,WINDOWS,MACOS}.md`; во всех версиях один пункт «Система → Справка» открывает `GUIDE.md`; установщик Linux/Windows/macOS содержит тот же гайд. Старый краткий `HELP_HTML` удалён.
 - **Кодеки видео** — 1.3.1. Linux: ffmpeg вшит в пакет. Windows и macOS: Qt 6.7.2 Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON` (`installers/windows/codecs/qt672-codecs.zip`, `installers/macos/codecs/qt672-macos-codecs.tar.xz`), `--codec-check` возвращает `h264_aac: probably`.
+- **Версия 1.3.5: автозагрузка** — 16.12.2026. `src/autostart.py`, пункт «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, упаковка Linux/Windows/macOS, удаление записей при деинсталляции, тесты `tests/test_autostart.py`. `VERSION` 1.3.5; Linux-пакеты 1.3.5 собраны; Release v1.3.5 с Linux asset’ами опубликован.
+- **Версия 1.3.4** — 16.12.2026. Аудит: ruff/pyflakes/compileall/bash -n — чисто, ошибок не выявлено. `VERSION` 1.3.4; Linux-пакеты 1.3.4 собраны; Release v1.3.4 с Linux asset’ами опубликован; mock e2e 1.3.3 → 1.3.4 (SHA-256, установка, `UserData`) пройден. Локальная 1.3.3 не трогалась.
+- **Версия 1.3.2 и проверка автообновления** — 16.12.2026. `VERSION` 1.3.2; Linux-пакеты 1.3.2 собраны. Механизм обновления проверен end-to-end на mock GitHub API: 1.3.1 → проверка релиза v1.3.2 → выбор asset → SHA-256 → загрузка → установка `.run --auto` → `UserData` сохранён, версия 1.3.2. Репозиторий исправлен на реальный `wellpopoff/ChatHub` (Release v1.3.1); для реальной проверки 1.3.1→1.3.2 нужен Release `v1.3.2` с asset’ами. Улучшено сообщение 404, добавлена настройка `updates/repo`.
+- **Автообновление через GitHub Releases** — 1.3.1. `src/updater.py` проверяет `releases/latest` репозитория `wellpopoff/ChatHub`, сравнивает версию, выбирает asset по ОС, проверяет SHA-256, скачивает с прогрессом. В приложении: автопроверка через 12 сек и раз в 24 часа, пункт «Система → Проверить обновления…», диалог «Обновить/Позже/Пропустить», helper для Linux/Windows/macOS. Документация: `docs/UPDATER.md`.
 - **Версия 1.3.1** — 15.12.2026. Поднята версия, обновлены инструкции сборки Windows/macOS, единая «Справка», в Linux вшиты кодеки ffmpeg (включая `libx264`), Windows и macOS 1.3.1 пересобраны с кодеками H.264/AAC.
 - **Портативный режим и паритет экрана** — 1.3.0. Маркер `.portable`/`CHATHUB_DATA_DIR` переносит `UserData`, `config`, журнал и кэши внутрь папки; `run_linux.sh` изолирует HOME. Выбор источника экрана подключён на Windows/macOS через общий `choose_desktop_media`.
 - **Windows/macOS: «Вернуться в чат» отдельным пунктом** — 1.3.0. В `ui_desktop.py` действие вынесено из меню «Вид» в отдельный кликабельный пункт строки меню: «Профиль | Вернуться в чат | Вид | Безопасность | Система».
@@ -213,15 +218,15 @@
 cd ChatHub
 bash installers/linux/build_linux_package.sh
 # или установка из dist:
-tar -xzf dist/chathub-1.3.1-linux.tar.gz -C /tmp
-cd /tmp/chathub-1.3.1-linux
+tar -xzf dist/chathub-1.3.5-linux.tar.gz -C /tmp
+cd /tmp/chathub-1.3.5-linux
 bash install_linux.sh
 ```
 
-Версия 1.3.1: Linux-пакеты, Windows-пакеты и macOS-пакеты собраны (см.
-`dist/`; Windows и macOS — с кодек-патчем H.264/AAC). macOS-сборка 1.3.1
-проверена на macOS 27.2.1 / arm64: кодеки (`.app`, DMG, портативная
-установка), подпись, `Chat Hub Setup --check`, портативный режим; ручные
-проверки TCC/звонков/экрана/реального видео ещё нужны. Инструкции:
+Версия 1.3.5: Linux-пакеты собраны (см. `dist/`); Windows и macOS нужно
+пересобрать под 1.3.5 (предыдущие 1.3.1 собраны с кодек-патчем H.264/AAC).
+Обновление 1.3.4 → 1.3.5 проверено на Linux через mock GitHub API и опубликованный Release `v1.3.5`. Для Windows/macOS добавьте их asset’ы в релиз
+(`chathub-1.3.5-linux-installer.run`, `ChatHubSetup.exe`,
+`ChatHub-macOS-arm64.dmg` и `.sha256`). Инструкции:
 `docs/BUILD_WINDOWS.md`, `docs/BUILD_MACOS.md`, `docs/INSTALLER_WINDOWS.md`,
 `docs/INSTALLER_MACOS.md`.

@@ -11,6 +11,8 @@ DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 DESKTOP_FILE="$DATA_HOME/applications/chathub.desktop"
 ICON_FILE="$DATA_HOME/icons/hicolor/128x128/apps/chathub.png"
 BIN_FILE="$HOME/.local/bin/chathub"
+AUTOSTART_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
+AUTOSTART_FILE="$AUTOSTART_DIR/chathub.desktop"
 PURGE=0
 
 for arg in "$@"; do
@@ -46,6 +48,9 @@ if is_chathub_running; then
 fi
 
 rm -f "$DESKTOP_FILE" "$ICON_FILE" "$BIN_FILE" 2>/dev/null || true
+if [ -f "$AUTOSTART_FILE" ] && grep -Fq "$TARGET_DIR" "$AUTOSTART_FILE"; then
+    rm -f "$AUTOSTART_FILE" 2>/dev/null || true
+fi
 
 if [ "$PURGE" -eq 1 ]; then
     if [ -d "$TARGET_DIR" ]; then
@@ -60,6 +65,7 @@ else
         # Удаляем код, среду и служебные файлы, но сохраняем UserData.
         rm -rf "$TARGET_DIR/.venv" "$TARGET_DIR/__pycache__" \
                "$TARGET_DIR/app.py" "$TARGET_DIR/ui_kde.py" \
+               "$TARGET_DIR/updater.py" "$TARGET_DIR/autostart.py" \
                "$TARGET_DIR/chathub.png" "$TARGET_DIR/VERSION" \
                "$TARGET_DIR/install_linux.sh" "$TARGET_DIR/update_linux.sh" \
                "$TARGET_DIR/uninstall_linux.sh" "$TARGET_DIR/start_linux.sh" \

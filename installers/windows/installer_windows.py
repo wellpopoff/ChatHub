@@ -25,7 +25,7 @@ import tempfile
 import urllib.error
 import urllib.request
 import zipfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 APP_NAME = "Chat Hub"
@@ -68,6 +68,8 @@ APP_FILES = [
     "app.py",
     "ui_kde.py",
     "ui_desktop.py",
+    "updater.py",
+    "autostart.py",
     "chathub.png",
     "chathub.ico",
     "VERSION",
@@ -1066,6 +1068,8 @@ def perform_install(source: Path, options: InstallOptions, log,
         "app.py": app_source_dir() / "app.py",
         "ui_kde.py": app_source_dir() / "ui_kde.py",
         "ui_desktop.py": app_source_dir() / "ui_desktop.py",
+        "updater.py": app_source_dir() / "updater.py",
+        "autostart.py": app_source_dir() / "autostart.py",
         "chathub.png": assets_dir() / "chathub.png",
         "chathub.ico": assets_dir() / "chathub.ico",
         "VERSION": version_file(),

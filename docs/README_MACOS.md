@@ -1,6 +1,6 @@
 # Chat Hub для macOS
 
-Версия: **1.3.1**. Требуется macOS 12+ и Apple Silicon (arm64).
+Версия: **1.3.5**. Требуется macOS 12+ и Apple Silicon (arm64).
 
 ## Режимы установки
 
@@ -87,7 +87,7 @@ Screen Recording** → включите **Chat Hub** → перезапусти�
 
 ## Кодеки видео
 
-В сборку 1.3.1 встроен QtWebEngine 6.7.2 с патчем кодеков H.264/AAC
+В сборку 1.3.5 встроен QtWebEngine 6.7.2 с патчем кодеков H.264/AAC
 (`installers/macos/codecs/qt672-macos-codecs.tar.xz`), поэтому видео MP4
 в MAX/Телемосте воспроизводится. Официальные колёса PyQt6-WebEngine таких
 кодеков не содержат.

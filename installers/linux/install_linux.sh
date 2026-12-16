@@ -58,6 +58,8 @@ fi
 
 [ -f "$APP_SRC/app.py" ] || fail "не найден app.py (ожидался в $APP_SRC)."
 [ -f "$APP_SRC/ui_kde.py" ] || fail "не найден ui_kde.py (ожидался в $APP_SRC)."
+[ -f "$APP_SRC/updater.py" ] || fail "не найден updater.py (ожидался в $APP_SRC)."
+[ -f "$APP_SRC/autostart.py" ] || fail "не найден autostart.py (ожидался в $APP_SRC)."
 [ -f "$ASSETS_DIR/chathub.png" ] || fail "не найден chathub.png (ожидался в $ASSETS_DIR)."
 
 VERSION="$(cat "$VERSION_FILE" 2>/dev/null || echo "unknown")"
@@ -269,7 +271,7 @@ if [ "$PORTABLE" -eq 0 ]; then
 fi
 
 # --- Файлы приложения ------------------------------------------------------
-for name in app.py ui_kde.py; do
+for name in app.py ui_kde.py updater.py autostart.py; do
     cp -f "$APP_SRC/$name" "$TARGET_DIR/$name.new" || fail "не удалось скопировать $name."
     mv -f "$TARGET_DIR/$name.new" "$TARGET_DIR/$name" || fail "не удалось заменить $name."
 done

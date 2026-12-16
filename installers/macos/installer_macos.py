@@ -17,7 +17,6 @@ import json
 import os
 import platform
 import plistlib
-import shlex
 import shutil
 import signal
 import subprocess
@@ -147,7 +146,6 @@ def extract_payload_archive(archive: Path) -> Path | None:
 
 def find_payload_app() -> Path | None:
     """Ищет `Chat Hub.app`, который нужно установить."""
-    global _PAYLOAD_APP_CACHE
     if _PAYLOAD_APP_CACHE is not None and _PAYLOAD_APP_CACHE.exists():
         return _PAYLOAD_APP_CACHE
 
@@ -1027,6 +1025,14 @@ def uninstall(app_dir: Path, remove_data: bool = False) -> None:
     app = installed_app_path(app_dir)
     if app.exists():
         shutil.rmtree(app)
+    launch_agent = (
+        Path.home() / "Library" / "LaunchAgents"
+        / "ru.chathub.desktop.autostart.plist"
+    )
+    try:
+        launch_agent.unlink()
+    except OSError:
+        pass
     data_root = Path.home() / "Library" / "Application Support" / DATA_DIR_NAME
     if remove_data and data_root.exists():
         shutil.rmtree(data_root, ignore_errors=True)

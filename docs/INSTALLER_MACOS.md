@@ -30,7 +30,7 @@ installers/macos/
 Для полного паритета с Linux нужен именно мастер, а не только drag-and-drop
 DMG.
 
-**Статус 1.3.1:** мастер пересобран 15.12.2026 с `VERSION` 1.3.1, Qt 6.7.2
+**Статус 1.3.5:** мастер реализован в 1.3.0, в 1.3.1 пересобран с кодеками Qt 6.7.2; в 1.3.5 нужно пересобрать с новым `VERSION`
 с кодек-патчем H.264/AAC и проверкой кодеков. `installers/macos/installer_macos.py`
 (ядро и CLI), `installers/macos/installer_gui.py` (QWizard на PyQt6),
 `installers/macos/setup.spec`. `build_macos.command` собирает

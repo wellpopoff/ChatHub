@@ -25,6 +25,8 @@ DEFAULT_TARGET = Path.home() / ".local" / "share" / "ChatHub"
 APP_FILES = [
     "app.py",
     "ui_kde.py",
+    "updater.py",
+    "autostart.py",
     "chathub.png",
     "VERSION",
     "install_linux.sh",
@@ -853,7 +855,7 @@ def perform_install(
 
     report(15, "Копирование файлов")
     copy_sources: dict[str, Path] = {}
-    for name in ("app.py", "ui_kde.py"):
+    for name in ("app.py", "ui_kde.py", "updater.py", "autostart.py"):
         copy_sources[name] = app_source_dir() / name
     copy_sources["chathub.png"] = asset_path("chathub.png")
     copy_sources["VERSION"] = version_file()

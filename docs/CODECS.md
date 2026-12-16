@@ -75,11 +75,11 @@ CODECS {"h264_aac":"probably","h264":"probably","hevc":"probably","vp9_opus":"pr
   «видео не играет».
 
 Статус: на Linux кодеки вшиты и проверены (`installers/linux/ffmpeg/`).
-На Windows 1.3.1 собрана с кодек-патчем `installers/windows/codecs/`
+Начиная с 1.3.1 сборка Windows собирается с кодек-патчем `installers/windows/codecs/`
 (`qt672-codecs.zip`, Qt 6.7.2 Fsu0413, `-DFEATURE_webengine_proprietary_codecs=ON`;
 стек PyQt6 6.7.1 / Qt 6.7.2 зафиксирован, пункт обновления Chromium скрыт).
 
-На macOS 1.3.1 собрана с кодек-патчем
+Начиная с 1.3.1 сборка macOS собирается с кодек-патчем
 `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ, SHA-256
 `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`;
 Qt 6.7.2 macOS Universal Fsu0413, `q6_7mal` с

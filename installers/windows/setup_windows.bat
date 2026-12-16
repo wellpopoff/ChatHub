@@ -42,7 +42,7 @@ echo ========================================================
 echo  Folder: "%APP_DIR%"
 echo.
 
-for %%f in (app.py ui_kde.py ui_desktop.py chathub.png VERSION) do (
+for %%f in (app.py ui_kde.py ui_desktop.py updater.py autostart.py chathub.png VERSION) do (
     if not exist "%%f" (
         echo ERROR: %%f not found next to setup_windows.bat.
         echo Extract the complete ZIP into one folder and run setup again.

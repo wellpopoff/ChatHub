@@ -205,8 +205,8 @@ sudo apt install python3 python3-venv python3-pyside6.qtwidgets python3-pyside6.
 Удобнее всего запустить графический установщик:
 
 ```bash
-chmod +x chathub-1.3.1-linux-installer.run
-./chathub-1.3.1-linux-installer.run
+chmod +x chathub-1.3.5-linux-installer.run
+./chathub-1.3.5-linux-installer.run
 ```
 
 Он проверит систему, при необходимости поставит зависимости через `pkexec`,
@@ -718,6 +718,17 @@ xattr -dr com.apple.quarantine "dist/Chat Hub.app"
 | `log.txt` | последние 8000 строк журнала `chathub.log` |
 
 Журнал также можно открыть отдельно: **«Система» → «Открыть журнал»**.
+
+### Автозагрузка
+
+В меню **«Система» → «Запуск вместе с системой»** можно включить или выключить
+автоматический запуск Chat Hub при входе в систему. Пункт работает как
+галочка и показывает фактическое состояние автозагрузки:
+- Linux — файл `~/.config/autostart/chathub.desktop`;
+- Windows — запись `ChatHub` в `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`;
+- macOS — `LaunchAgent` `ru.chathub.desktop.autostart.plist` в `~/Library/LaunchAgents`.
+
+При удалении приложения запись автозагрузки удаляется.
 На Linux он лежит в `~/.local/share/ChatHub/chathub.log`.
 
 Журнал хранит сообщения JS-щита (`ChatHub ...`), ошибки страниц,
@@ -727,7 +738,7 @@ xattr -dr com.apple.quarantine "dist/Chat Hub.app"
 ### Обновление встроенного Chromium (Windows и macOS)
 
 Встроенный Chromium — это часть QtWebEngine. В Windows- и macOS-версиях
-Chat Hub 1.3.1 пункт **«Проверить обновление Chromium…»** в меню «Система»
+Chat Hub 1.3.5 пункт **«Проверить обновление Chromium…»** в меню «Система»
 скрыт: QtWebEngine 6.7.2 зафиксирован с патчем кодеков H.264/AAC, чтобы
 видео MP4 продолжало воспроизводиться. Обновления Chromium выходят только
 вместе с новой версией Chat Hub — установите новый установщик/пакет поверх

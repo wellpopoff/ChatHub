@@ -40,6 +40,7 @@ from ui_kde import (
     reset_tabs,
     set_vpn_status,
     show_guide,
+    update_autostart_action,
     update_view_mode_action,
     update_zoom_menu,
 )
@@ -259,6 +260,35 @@ def build_native_ui(window):
     window.action_open_log.setToolTip("Открыть chathub.log в системном просмотрщике")
     window.action_open_log.triggered.connect(lambda *_: window.open_log_file())
     system_menu.addAction(window.action_open_log)
+
+    system_menu.addSeparator()
+    window.action_autostart = QAction(
+        "Запуск вместе с системой", window
+    )
+    window.action_autostart.setCheckable(True)
+    window.action_autostart.setToolTip(
+        "Запускать Chat Hub при входе в систему (автозагрузка)"
+    )
+    window.action_autostart.triggered.connect(
+        lambda checked=False: window.set_autostart(bool(checked))
+    )
+    system_menu.addAction(window.action_autostart)
+    system_menu.aboutToShow.connect(
+        lambda: update_autostart_action(window)
+    )
+    update_autostart_action(window)
+    system_menu.addSeparator()
+    window.action_check_updates = QAction(
+        _style_icon(window, QStyle.StandardPixmap.SP_BrowserReload),
+        "Проверить обновления…", window
+    )
+    window.action_check_updates.setToolTip(
+        "Проверить новые версии Chat Hub в GitHub Releases"
+    )
+    window.action_check_updates.triggered.connect(
+        lambda *_: window.check_updates(manual=True)
+    )
+    system_menu.addAction(window.action_check_updates)
 
     # Пункт обновления Chromium скрыт на Windows и macOS: сборки используют
     # зафиксированный QtWebEngine 6.7.2 с патчем кодеков H.264/AAC, а

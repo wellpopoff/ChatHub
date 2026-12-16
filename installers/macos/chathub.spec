@@ -31,6 +31,8 @@ icon_arg = icon_path if os.path.exists(icon_path) else None
 hidden_imports = [
     "ui_kde",
     "ui_desktop",
+    "updater",
+    "autostart",
 ]
 
 datas = [
