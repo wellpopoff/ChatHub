@@ -23,7 +23,7 @@ class AutostartTests(unittest.TestCase):
     )
     def test_linux_enable_disable(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             app_dir = root / "app"
             app_dir.mkdir()
             (app_dir / "run_linux.sh").write_text("#!/bin/sh\n", encoding="utf-8")
@@ -52,7 +52,7 @@ class AutostartTests(unittest.TestCase):
     )
     def test_linux_quotes_spaces_and_percent(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             app_dir = root / "Chat Hub 100%"
             app_dir.mkdir()
             script = app_dir / "run_linux.sh"
@@ -77,7 +77,7 @@ class AutostartTests(unittest.TestCase):
 
     def test_windows_command_fallbacks(self):
         with tempfile.TemporaryDirectory() as tmp:
-            app_dir = Path(tmp)
+            app_dir = Path(tmp).resolve()
             with self.assertRaises(autostart.AutostartError):
                 autostart.autostart_command(app_dir, "windows")
             bat = app_dir / "start_windows.bat"

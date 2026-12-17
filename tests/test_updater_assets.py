@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -69,6 +70,19 @@ class UpdaterAssetTests(unittest.TestCase):
         self.assertIsNotNone(asset)
         self.assertEqual(asset["name"], "chathub-1.3.6-linux-installer.run")
 
+    def test_macos_dmg_asset(self):
+        release = _release(
+            "v1.3.5",
+            [
+                "ChatHub-macOS-arm64.dmg",
+                "ChatHub-macOS-arm64.dmg.sha256",
+                "chathub-1.3.5-windows-installer.exe",
+            ],
+        )
+        asset = updater.select_asset(release, "macos")
+        self.assertIsNotNone(asset)
+        self.assertEqual(asset["name"], "ChatHub-macOS-arm64.dmg")
+
     def test_resolve_sha_from_matching_sidecar(self):
         release = _release(
             "v1.3.6",
@@ -79,6 +93,32 @@ class UpdaterAssetTests(unittest.TestCase):
         )
         asset = updater.select_asset(release, "windows")
         self.assertEqual(asset["name"], "chathub-1.3.6-windows-installer.exe")
+
+
+class UpdaterVersionTests(unittest.TestCase):
+    def test_read_version_macos_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            contents = Path(tmp) / "Chat Hub.app" / "Contents"
+            macos = contents / "MacOS"
+            resources = contents / "Resources"
+            macos.mkdir(parents=True)
+            resources.mkdir(parents=True)
+            (resources / "VERSION").write_text("1.3.5\n", encoding="utf-8")
+            self.assertEqual(updater.read_version(macos), "1.3.5")
+            self.assertEqual(updater.read_version(contents), "1.3.5")
+
+    def test_read_version_source_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "src"
+            src.mkdir()
+            (root / "VERSION").write_text("1.3.5\n", encoding="utf-8")
+            self.assertEqual(updater.read_version(src), "1.3.5")
+            self.assertEqual(updater.read_version(root), "1.3.5")
+
+    def test_read_version_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(updater.read_version(Path(tmp)), "unknown")
 
 
 if __name__ == "__main__":

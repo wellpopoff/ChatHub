@@ -91,7 +91,11 @@ CODECS {"h264_aac":"probably","h264":"probably","hevc":"probably","vp9_opus":"pr
   `build_macos.command` фиксирует стек PyQt6 6.7.1 / Qt 6.7.2 / WebEngine 6.7.0,
   подменяет `QtWebEngine*.framework` в `.venv-macos` до PyInstaller и проверяет
   кодеки до и после сборки. Пункт обновления Chromium на macOS скрыт.
-  Пакет macOS 1.3.5 ещё нужно пересобрать на Apple Silicon.
+  Пакет macOS 1.3.5 собран 17.12.2026 на Apple Silicon с этим патчем:
+  `ChatHub-macOS-arm64.dmg` (SHA-256
+  `8c9c13f676da7d739b3bb14818f9a81507bb8e7f55655bd4e204c21c2873d5ef`),
+  `--codec-check` → 0 (`h264_aac: probably`), установщик проверяет кодеки;
+  DMG опубликован в Release v1.3.5.
 
 Установщик `Chat Hub Setup.app` проверяет кодеки автоматически: запускает
 `Chat Hub.app/Contents/MacOS/Chat Hub --codec-check` (в т.ч. после установки)

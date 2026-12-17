@@ -35,11 +35,9 @@
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
   Releases.
-- В Release `v1.3.5` (Latest, 16.12.2026) опубликованы Linux- и
-  Windows-артефакты 1.3.5, архив ffmpeg и кодек-патчи; их SHA-256 совпадают
-  с локальными `dist/` и файлами в `installers/`. `ChatHub-macOS-arm64.dmg`
-  остаётся сборкой 1.3.1 — macOS 1.3.5 ещё нужно пересобрать на Apple Silicon
-  и добавить в релиз.
+- В Release `v1.3.5` (Latest, 16.12.2026; macOS-сборка добавлена 17.12.2026)
+  опубликованы артефакты 1.3.5 для Linux, Windows и macOS, архив ffmpeg и
+  кодек-патчи; SHA-256 локальных файлов совпадают с digest GitHub.
 - Код проекта — MIT; сторонние компоненты (Qt/PyQt6/QtWebEngine, ffmpeg,
   кодек-патчи Fsu0413, H.264/AAC) сохраняют собственные лицензии.
 
@@ -82,17 +80,30 @@
 - При старте приложение проверяет `CGPreflightScreenCaptureAccess()` и
   запрашивает доступ к записи экрана; в диалоге выбора источника при пустом
   списке есть кнопка «Открыть настройки».
-- **1.3.1 собрана 15.12.2026 на macOS 27.2.1 / arm64 с кодеками H.264/AAC**; **для 1.3.5 пересобрать**:
-  `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ, SHA-256
-  `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`,
+- **1.3.5 собрана 17.12.2026 на macOS 27.3 / arm64 с тем же функционалом,
+  что Linux/Windows**: автозагрузка (`LaunchAgent`), автообновление через
+  GitHub Releases, кодеки H.264/AAC, режимы интеграция/portable и встроенный
+  `GUIDE.md`. В `chathub.spec` включены `updater` и `autostart`;
+  `installer_macos.py` удаляет LaunchAgent при деинсталляции.
+  Кодек-патч: `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ,
+  SHA-256 `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`,
   Qt 6.7.2 macOS Universal Fsu0413, `q6_7mal` с
   `-DFEATURE_webengine_proprietary_codecs=ON`). `build_macos.command` фиксирует
   PyQt6 6.7.1 / Qt 6.7.2 / WebEngine 6.7.0 / WebEngine-Qt6 6.7.2, применяет
   патч до PyInstaller и проверяет `--codec-check` до сборки.
 - Артефакты: `dist/Chat Hub.app`, `dist/Chat Hub Setup.app`,
   `dist/ChatHub-macOS-arm64.dmg` (339 МБ). SHA-256 DMG:
-  `1d4c5f056b479d4b0f290a841de1c23bc972ccf05e1503031b8595ffef796def`;
-  payload.zip: `2698e26e9cb9fffcb7e70bcaf469dbc4068173d9ebf1e5ce2e973bc1ddd72add`.
+  `8c9c13f676da7d739b3bb14818f9a81507bb8e7f55655bd4e204c21c2873d5ef`;
+  payload.zip: `84c14c681c21d74daeb502b639b43827278f767746dc3befd34523c64aacfbb7`.
+  DMG и `.sha256` опубликованы в Release `v1.3.5`.
+- Проверки macOS 1.3.5: версия в `Info.plist` и `VERSION` — 1.3.5; DMG
+  смонтирован и проверен (0 дубликатов `* (2)`, `codesign` валиден, подпись
+  «ChatHub Local Signing»); `Chat Hub --codec-check` → exit 0 у `.app`, у
+  копии из DMG и портативной установки; `Chat Hub Setup --check` → exit 0;
+  `--auto --portable` создаёт профиль `Main`; юнит-тесты (15) проходят;
+  при запуске приложение видит версию 1.3.5 и пишет в журнал
+  `Updates: latest version 1.3.5` (без ложного предложения обновиться);
+  `GUIDE.md` совпадает с `docs/guides/MACOS.md`.
 - Сборка идёт в локальном временном каталоге вне проекта; готовые `.app`,
   установщик и DMG копируются в `dist/` через `ditto` только после подписи
   и упаковки, после чего подпись итоговых копий проверяется, а SHA-256 DMG
@@ -149,9 +160,10 @@
 ## Открытые задачи
 
 1. **Ubuntu KDE, демонстрация экрана: «нет источников»**. Установщик ставит `xdg-desktop-portal-kde`/`pipewire`; проверить после перезахода в сеанс и сравнить Wayland/X11. Состояние портала попадает в `portal.txt`.
-2. **Пересобрать macOS 1.3.5 и проверить на чистой ОС**: установка из DMG/мастера в
+2. **Проверить macOS 1.3.5 на чистой ОС**: установка из DMG/мастера в
    `/Applications` и portable, TCC (микрофон/камера/экран), звонок MAX,
-   демонстрация экрана и реальное воспроизведение MP4 H.264/AAC.
+   демонстрация экрана, автозагрузка/обновления и реальное воспроизведение
+   MP4 H.264/AAC. Сборка macOS 1.3.5 уже опубликована в Release v1.3.5.
 3. **Проверить Windows-установщик на чистой VM без Python** и подписать
    артефакты (Authenticode); на macOS — подпись/notarization при наличии
    Developer ID. Сейчас macOS подписана локальным сертификатом, без
@@ -230,10 +242,12 @@ cd /tmp/chathub-1.3.5-linux
 bash install_linux.sh
 ```
 
-Версия 1.3.5: Linux- и Windows-пакеты собраны и опубликованы в Release `v1.3.5`
-(см. `dist/` и <https://github.com/wellpopoff/ChatHub/releases/tag/v1.3.5>).
+Версия 1.3.5: Linux-, Windows- и macOS-пакеты собраны и опубликованы в
+Release `v1.3.5` (см. `dist/` и
+<https://github.com/wellpopoff/ChatHub/releases/tag/v1.3.5>).
 Обновление 1.3.4 → 1.3.5 проверено на Linux через mock GitHub API и
-опубликованный Release `v1.3.5`. macOS остаётся на 1.3.1 — `ChatHub-macOS-arm64.dmg`
-1.3.5 нужно пересобрать на Apple Silicon и добавить в релиз. Инструкции:
-`docs/BUILD_WINDOWS.md`, `docs/BUILD_MACOS.md`, `docs/INSTALLER_WINDOWS.md`,
-`docs/INSTALLER_MACOS.md`.
+опубликованный Release `v1.3.5`. macOS 1.3.5 (Apple Silicon) собрана
+17.12.2026, подписана локальным сертификатом «ChatHub Local Signing» и
+добавлена в релиз; ручные проверки TCC/звонков/экрана/реального видео ещё
+нужны. Инструкции: `docs/BUILD_WINDOWS.md`, `docs/BUILD_MACOS.md`,
+`docs/INSTALLER_WINDOWS.md`, `docs/INSTALLER_MACOS.md`.

@@ -99,7 +99,7 @@
 | `chathub-1.3.5-linux-installer.run` | Linux | `chmod +x` и запустить; мастер установит зависимости и предложит режим |
 | `chathub-1.3.5-windows-installer.exe` | Windows x64 | Запустить мастер: интеграция в систему или portable. Полностью офлайн — Python/PyQt6/кодеки внутри |
 | `chathub-1.3.5-windows.zip` | Windows x64 | Распаковать и запустить `setup_windows.bat` (portable, без скачивания зависимостей) |
-| `ChatHub-macOS-arm64.dmg` | macOS Apple Silicon | Открыть DMG, перетащить **Chat Hub** в Applications или запустить **Chat Hub Setup** |
+| `ChatHub-macOS-arm64.dmg` | macOS Apple Silicon | Сборка 1.3.5: открыть DMG, перетащить **Chat Hub** в Applications или запустить **Chat Hub Setup** (интеграция/portable) |
 
 Рядом с файлами публикуются контрольные суммы `.sha256`.
 

@@ -71,10 +71,24 @@ def sys_platform() -> str:
 
 
 def read_version(app_dir) -> str:
-    try:
-        return (Path(app_dir) / "VERSION").read_text(encoding="utf-8").strip()
-    except OSError:
-        return "unknown"
+    base = Path(app_dir)
+    candidates = [
+        base / "VERSION",
+        base.parent / "VERSION",  # запуск из исходников: src/ -> корень проекта
+        base.parent / "Resources" / "VERSION",  # macOS .app: Contents/MacOS -> Contents/Resources
+        base / "Resources" / "VERSION",
+        base / "Contents" / "Resources" / "VERSION",
+        base.parent / "Frameworks" / "VERSION",
+        base / "Frameworks" / "VERSION",
+    ]
+    for candidate in candidates:
+        try:
+            value = candidate.read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        if value:
+            return value
+    return "unknown"
 
 
 def parse_version(value: str) -> tuple[int, ...]:
