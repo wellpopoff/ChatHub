@@ -78,11 +78,14 @@ chmod +x chathub-1.3.5-linux-installer.run
 В графическом мастере режим выбирается на странице «Режим, ярлыки и
 первый профиль». В CLI и `.run` используется флаг `--portable`.
 
-## Установка
+## Установка из tar-пакета (если он есть)
 
-В готовом tar-пакете `install_linux.sh` лежит в корне распакованного
-каталога. В репозитории исходников тот же скрипт находится в
-`installers/linux/install_linux.sh`.
+В GitHub Releases публикуется self-extracting установщик
+`chathub-1.3.5-linux-installer.run` (см. раздел выше). Обычный tar-пакет
+`chathub-1.3.5-linux.tar.gz` создаётся локально командой
+`bash installers/linux/build_linux_package.sh`; если он у вас есть,
+`install_linux.sh` лежит в корне распакованного каталога. В репозитории
+исходников тот же скрипт находится в `installers/linux/install_linux.sh`.
 
 ```bash
 tar -xzf chathub-1.3.5-linux.tar.gz
@@ -121,7 +124,9 @@ bash install_linux.sh --no-deps
 
 ## Обновление
 
-Скачайте новый пакет, распакуйте и запустите установщик:
+Скачайте новый `.run` из GitHub Releases и запустите его (мастер сохранит
+`UserData`), либо, если у вас есть tar-пакет, распакуйте и запустите
+`install_linux.sh`:
 
 ```bash
 tar -xzf chathub-1.3.5-linux.tar.gz
@@ -129,7 +134,7 @@ cd chathub-1.3.5-linux
 bash install_linux.sh
 ```
 
-Или одной командой из уже установленного Chat Hub:
+Или одной командой из уже установленного Chat Hub для tar-пакета:
 
 ```bash
 bash ~/.local/share/ChatHub/update_linux.sh chathub-1.3.5-linux.tar.gz
