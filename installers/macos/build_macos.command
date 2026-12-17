@@ -414,9 +414,12 @@ else
     SETUP_PATH=""
 fi
 
-DMG="$STAGE_DIST/ChatHub-macOS-arm64.dmg"
+VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
+[ -n "$VERSION" ] || fail "не удалось прочитать VERSION."
+DMG_NAME="chathub-${VERSION}-macos-arm64.dmg"
+DMG="$STAGE_DIST/$DMG_NAME"
 DMG_STAGE="$STAGE_ROOT/dmg"
-echo "Создание DMG..."
+echo "Создание DMG ($DMG_NAME)..."
 remove_tree "$DMG_STAGE"
 mkdir -p "$DMG_STAGE"
 cp -R "$APP_PATH" "$DMG_STAGE/" || fail "не удалось подготовить DMG."
@@ -435,12 +438,14 @@ remove_tree "$DMG_STAGE"
 # Публикация готовых артефактов в dist/ (целиком, после упаковки payload и DMG).
 FINAL_APP="$ROOT/dist/Chat Hub.app"
 FINAL_SETUP="$ROOT/dist/Chat Hub Setup.app"
-FINAL_DMG="$ROOT/dist/ChatHub-macOS-arm64.dmg"
+FINAL_DMG="$ROOT/dist/$DMG_NAME"
 mkdir -p "$ROOT/dist"
 remove_tree "$FINAL_APP"
 remove_tree "$ROOT/dist/Chat Hub"
 remove_tree "$FINAL_SETUP"
 remove_tree "$ROOT/dist/Chat Hub Setup"
+# Старое неверсионированное имя больше не является артефактом сборки.
+rm -f "$ROOT/dist/ChatHub-macOS-arm64.dmg" "$ROOT/dist/ChatHub-macOS-arm64.dmg.sha256"
 ditto "$APP_PATH" "$FINAL_APP" || fail "не удалось скопировать Chat Hub.app в dist/."
 if [ -n "$SETUP_PATH" ] && [ -d "$SETUP_PATH" ]; then
     ditto "$SETUP_PATH" "$FINAL_SETUP" || fail "не удалось скопировать Chat Hub Setup.app в dist/."
@@ -449,7 +454,7 @@ else
     SETUP_PATH=""
 fi
 ditto "$DMG" "$FINAL_DMG" || fail "не удалось скопировать DMG в dist/."
-(cd "$ROOT/dist" && shasum -a 256 "ChatHub-macOS-arm64.dmg" > "ChatHub-macOS-arm64.dmg.sha256") \
+(cd "$ROOT/dist" && shasum -a 256 "$DMG_NAME" > "$DMG_NAME.sha256") \
     || fail "не удалось записать SHA-256 DMG."
 APP_PATH="$FINAL_APP"
 DMG="$FINAL_DMG"

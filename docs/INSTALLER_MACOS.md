@@ -36,7 +36,7 @@ Qt 6.7.2 с кодек-патчем H.264/AAC и проверкой кодеко
 `installers/macos/setup.spec`. `build_macos.command` собирает
 `dist/Chat Hub Setup.app`, встраивает `Chat Hub.app` в
 `Contents/Resources/payload.zip` и кладёт оба приложения в DMG (SHA-256 DMG
-`8c9c13f676da7d739b3bb14818f9a81507bb8e7f55655bd4e204c21c2873d5ef`).
+`50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4`).
 Проверено на macOS 27.3 / Apple Silicon: `--check`, кодеки, портативная
 установка, подпись, авто-закрытие запущенного Chat Hub; ручные проверки TCC
 и звонков — по чек-листу.
@@ -154,9 +154,9 @@ Qt 6.7.2 с кодек-патчем H.264/AAC и проверкой кодеко
 3. Подписать установщик/DMG тем же сертификатом.
 4. Notarization:
    ```bash
-   xcrun notarytool submit "dist/ChatHub-macOS-arm64.dmg" \
+   xcrun notarytool submit "dist/chathub-1.3.5-macos-arm64.dmg" \
      --apple-id ... --team-id ... --password ... --wait
-   xcrun stapler staple "dist/ChatHub-macOS-arm64.dmg"
+   xcrun stapler staple "dist/chathub-1.3.5-macos-arm64.dmg"
    xcrun stapler staple "dist/Chat Hub.app"
    ```
 5. Проверить:
@@ -200,7 +200,7 @@ Screen Recording** → включить Chat Hub → перезапустить.
 - [ ] 1.3.1: установка через GUI-мастер проверяет кодеки и пишет результат в журнал (проверено в `--auto --portable` и юнит-тестах; GUI вручную — по чек-листу).
 - [x] 1.3.1: портативная установка и `--codec-check` установленной копии.
 - [x] 1.3.1: обновление при запущенном Chat Hub (`--auto`) — установщик сам закрывает процесс (`Chat Hub закрыт`) и продолжает установку; GUI-мастер вручную — по чек-листу.
-- [x] 1.3.5: `Chat Hub --codec-check` и `Chat Hub Setup --check` (версия 1.3.5), подпись, портативная установка `--auto --portable` с профилем `Main`, 15 юнит-тестов; DMG смонтирован и проверен.
+- [x] 1.3.5: `Chat Hub --codec-check` и `Chat Hub Setup --check` (версия 1.3.5), подпись, портативная установка `--auto --portable` с профилем `Main`, 21 юнит-тест; DMG смонтирован и проверен.
 
 Требуют ручной проверки на целевой машине:
 

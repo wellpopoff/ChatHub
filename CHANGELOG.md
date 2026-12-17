@@ -22,7 +22,9 @@
 - `autostart.py` включён в Linux/Windows/macOS пакеты и установщики.
 - macOS 1.3.5 (Apple Silicon, `.app`/`Chat Hub Setup.app`/DMG) собрана
   17.12.2026 с автозагрузкой, автообновлением и кодеками H.264/AAC;
-  `ChatHub-macOS-arm64.dmg` опубликован в Release `v1.3.5`.
+  DMG переименован в `chathub-1.3.5-macos-arm64.dmg` (версия в имени, как у
+  Linux/Windows) и опубликован в Release `v1.3.5`; для старых апдейтеров
+  оставлен legacy-алиас `ChatHub-macOS-arm64.dmg`.
 - Исправлено определение установленной версии в macOS-бандле
   (`updater.read_version` читает `Contents/Resources/VERSION`), чтобы
   автообновление не предлагало установить ту же версию 1.3.5.

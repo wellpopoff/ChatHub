@@ -38,7 +38,7 @@ dist/                готовые артефакты
 
 ## 2. Цель
 
-1. Собрать `dist/Chat Hub.app` и `dist/ChatHub-macOS-arm64.dmg`.
+1. Собрать `dist/Chat Hub.app` и `dist/chathub-1.3.5-macos-arm64.dmg`.
 2. Реализовать/собрать `Chat Hub Setup.app` (Qt-мастер).
 3. Встроить `docs/guides/MACOS.md`:
    - в установщик (кнопка «Справка»);
@@ -87,7 +87,7 @@ bash installers/macos/build_macos.command
 
 ```
 dist/Chat Hub.app
-dist/ChatHub-macOS-arm64.dmg
+dist/chathub-1.3.5-macos-arm64.dmg
 ```
 
 Скрипт сам ставит Python/PyQt6/PyInstaller в `.venv-macos`, генерирует
@@ -154,9 +154,9 @@ CHATHUB_DATA_DIR="$DIR/data" \
 codesign --force --deep --options runtime --timestamp \
   --sign "Developer ID Application: ..." "dist/Chat Hub.app"
 
-xcrun notarytool submit "dist/ChatHub-macOS-arm64.dmg" \
+xcrun notarytool submit "dist/chathub-1.3.5-macos-arm64.dmg" \
   --apple-id ... --team-id ... --password ... --wait
-xcrun stapler staple "dist/ChatHub-macOS-arm64.dmg"
+xcrun stapler staple "dist/chathub-1.3.5-macos-arm64.dmg"
 xcrun stapler staple "dist/Chat Hub.app"
 spctl --assess --type execute --verbose "dist/Chat Hub.app"
 ```

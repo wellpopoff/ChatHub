@@ -474,7 +474,7 @@ checkable-действия в меню «Настройки безопаснос
   - генерирует `chathub.icns`;
   - собирает `dist/Chat Hub.app` под arm64 по `chathub.spec`;
   - делает ad-hoc подпись;
-  - создаёт `dist/ChatHub-macOS-arm64.dmg`;
+  - создаёт `dist/chathub-<версия>-macos-arm64.dmg`;
   - пишет лог `build_macos.log`.
 - `setup_macos.sh` — совместимый вход, запускает `build_macos.command`.
 - `start_macos.command` — запуск из исходников.

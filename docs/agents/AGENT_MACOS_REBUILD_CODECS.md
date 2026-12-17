@@ -284,7 +284,7 @@ grep -q '"h264_aac":"probably"' "$ROOT/build/codec-check-pre.txt" \
 
 ```bash
 cd ~/ChatHub
-rm -rf .venv-macos build dist/Chat\ Hub.app dist/Chat\ Hub\ Setup.app dist/ChatHub-macOS-arm64.dmg
+rm -rf .venv-macos build dist/Chat\ Hub.app dist/Chat\ Hub\ Setup.app dist/chathub-1.3.5-macos-arm64.dmg
 chmod +x installers/macos/build_macos.command
 bash installers/macos/build_macos.command 2>&1 | tee build_macos_run.log
 ```
@@ -298,7 +298,7 @@ bash installers/macos/build_macos.command 2>&1 | tee build_macos_run.log
 3. Собрать `dist/Chat Hub.app`, подписать его, сделать `Versions` read-only;
 4. Собрать `dist/Chat Hub Setup.app` (внутри `Contents/Resources/payload.zip` —
    уже пропатченный `Chat Hub.app`);
-5. Собрать `dist/ChatHub-macOS-arm64.dmg`.
+5. Собрать `dist/chathub-1.3.5-macos-arm64.dmg`.
 
 Лог: `build_macos.log` и `build_macos_run.log` (пришли их при ошибке).
 
@@ -353,7 +353,7 @@ rm -rf /tmp/chathub-mac-test
 ### 8.4. Хэши артефактов
 
 ```bash
-shasum -a 256 "dist/ChatHub-macOS-arm64.dmg" \
+shasum -a 256 "dist/chathub-1.3.5-macos-arm64.dmg" \
   "dist/Chat Hub Setup.app/Contents/Resources/payload.zip" \
   installers/macos/codecs/qt672-macos-codecs.tar.xz
 ```
@@ -442,7 +442,7 @@ shasum -a 256 "dist/ChatHub-macOS-arm64.dmg" \
 
 ## 11. Критерии готовности и формат отчёта
 
-- `dist/Chat Hub.app`, `dist/Chat Hub Setup.app`, `dist/ChatHub-macOS-arm64.dmg`
+- `dist/Chat Hub.app`, `dist/Chat Hub Setup.app`, `dist/chathub-1.3.5-macos-arm64.dmg`
   собраны из версии 1.3.5;
 - `"dist/Chat Hub.app/Contents/MacOS/Chat Hub" --codec-check` → `h264_aac` =
   `probably`, код 0;
@@ -458,7 +458,7 @@ shasum -a 256 "dist/ChatHub-macOS-arm64.dmg" \
 - Версия: 1.3.5
 - .app: dist/Chat Hub.app
 - Установщик: dist/Chat Hub Setup.app
-- DMG: dist/ChatHub-macOS-arm64.dmg
+- DMG: dist/chathub-1.3.5-macos-arm64.dmg
 - Кодек-патч: installers/macos/codecs/qt672-macos-codecs.tar.xz
   SHA-256: ...
 

@@ -92,8 +92,8 @@ CODECS {"h264_aac":"probably","h264":"probably","hevc":"probably","vp9_opus":"pr
   подменяет `QtWebEngine*.framework` в `.venv-macos` до PyInstaller и проверяет
   кодеки до и после сборки. Пункт обновления Chromium на macOS скрыт.
   Пакет macOS 1.3.5 собран 17.12.2026 на Apple Silicon с этим патчем:
-  `ChatHub-macOS-arm64.dmg` (SHA-256
-  `8c9c13f676da7d739b3bb14818f9a81507bb8e7f55655bd4e204c21c2873d5ef`),
+  `chathub-1.3.5-macos-arm64.dmg` (SHA-256
+  `50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4`),
   `--codec-check` → 0 (`h264_aac: probably`), установщик проверяет кодеки;
   DMG опубликован в Release v1.3.5.
 

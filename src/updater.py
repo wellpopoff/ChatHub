@@ -27,7 +27,7 @@ def api_base() -> str:
 ASSET_NAMES = {
     "linux": "chathub-{version}-linux-installer.run",
     "windows": "chathub-{version}-windows-installer.exe",
-    "macos": "ChatHub-macOS-arm64.dmg",
+    "macos": "chathub-{version}-macos-arm64.dmg",
 }
 
 
@@ -190,20 +190,32 @@ def select_asset(release: dict, platform_name: str | None = None) -> dict | None
         patterns = [preferred, "ChatHubSetup.exe",
                     "chathub-*-windows-installer.exe"]
     elif platform_name == "macos":
-        patterns = [ASSET_NAMES["macos"], "ChatHub-*.dmg"]
+        preferred = ASSET_NAMES["macos"].format(version=version)
+        # Новая версионированная схема имён + fallback на старые релизы
+        # (ChatHub-macOS-arm64.dmg) и архивные имена.
+        patterns = [
+            preferred,
+            "chathub-*-macos-arm64.dmg",
+            "chathub-*-macos*.dmg",
+            "ChatHub-macOS-arm64.dmg",
+            "ChatHub-*.dmg",
+        ]
     else:
         patterns = []
 
     for pattern in patterns:
         if "*" in pattern:
             regex = re.compile(
-                "^" + re.escape(pattern).replace(r"\*", ".*") + "$"
+                "^" + re.escape(pattern).replace(r"\*", ".*") + "$",
+                re.IGNORECASE,
             )
         else:
             regex = None
         for asset in assets:
             name = str(asset.get("name") or "")
-            if (regex and regex.match(name)) or (regex is None and name == pattern):
+            if regex and regex.match(name):
+                return asset
+            if regex is None and name.lower() == pattern.lower():
                 return asset
     return None
 

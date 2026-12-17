@@ -134,7 +134,7 @@ chmod +x installers/macos/build_macos.command
 - создаст `.venv-macos`;
 - установит PyQt6, PyQt6-WebEngine и PyInstaller;
 - соберёт `dist/Chat Hub.app` по `chathub.spec`;
-- создаст `dist/ChatHub-macOS-arm64.dmg`;
+- создаст `dist/chathub-<версия>-macos-arm64.dmg`;
 - откроет результат в Finder.
 
 Лог сборки: `build_macos.log`.

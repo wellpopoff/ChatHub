@@ -12,8 +12,10 @@
 - Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5` (Latest,
   16.12.2026).
 - В Release `v1.3.5` загружены артефакты 1.3.5 для Linux, Windows и macOS
-  (включая `ChatHub-macOS-arm64.dmg` 1.3.5 и `.sha256`), архив ffmpeg и патчи
-  кодеков.
+  (включая `chathub-1.3.5-macos-arm64.dmg` и `.sha256`), архив ffmpeg и патчи
+  кодеков. Для совместимости со старыми апдейтерами macOS (<= 1.3.5)
+  в релизе также оставлены legacy-алиасы `ChatHub-macOS-arm64.dmg` и
+  `ChatHub-macOS-arm64.dmg.sha256`.
 
 ## Что в git, а что в Releases
 
@@ -72,10 +74,13 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
    `dist/chathub-1.3.5-windows.zip.sha256`, созданные на Windows, могут иметь
    перевод строк CRLF — тогда проверяйте хеши вручную или через Git Bash.
 
-2. Соберите архив ffmpeg для сборки Linux-пакета (в git он не входит):
+2. Соберите архив ffmpeg для сборки Linux-пакета (в git он не входит) и
+   legacy-алиас macOS для старых версий апдейтера (<= 1.3.5):
 
    ```bash
    tar -czf "dist/chathub-1.3.5-linux-ffmpeg.tar.gz" -C installers/linux ffmpeg
+   cp "dist/chathub-1.3.5-macos-arm64.dmg" "dist/ChatHub-macOS-arm64.dmg"
+   (cd dist && shasum -a 256 "ChatHub-macOS-arm64.dmg" > "ChatHub-macOS-arm64.dmg.sha256")
    ```
 
 3. Создайте релиз со своими заметками и прикрепите файлы:
@@ -90,6 +95,8 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
      "dist/chathub-1.3.5-windows.zip.sha256" \
      "dist/chathub-1.3.5-linux-ffmpeg.tar.gz" \
      "dist/chathub-1.3.5-linux-ffmpeg.tar.gz.sha256" \
+     "dist/chathub-1.3.5-macos-arm64.dmg" \
+     "dist/chathub-1.3.5-macos-arm64.dmg.sha256" \
      "dist/ChatHub-macOS-arm64.dmg" \
      "dist/ChatHub-macOS-arm64.dmg.sha256" \
      "installers/windows/codecs/qt672-codecs.zip" \
@@ -99,7 +106,7 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
    ```
 
    `dist/Chat Hub.app` и `dist/Chat Hub Setup.app` отдельно прикреплять не
-   нужно: оба уже внутри `ChatHub-macOS-arm64.dmg`.
+   нужно: оба уже внутри `chathub-1.3.5-macos-arm64.dmg`.
 
 4. Проверьте страницу релиза в браузере: все файлы доступны, размеры
    совпадают, описание отображается.
@@ -156,11 +163,13 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 | `chathub-1.3.5-linux-installer.run` | `86a5fdcdd7d8e563e182b0e913cae06497995c1f8364eb8803c6ba8ec5f6c287` |
 | `chathub-1.3.5-windows-installer.exe` | `5b01222c1fb86a0c8314354d22136315045c382d28a331c70e5ca0147f64d841` |
 | `chathub-1.3.5-windows.zip` | `301caf32a743d1514208cf3bb1e0b74f5435d1021461e8bd808ecab196febf34` |
-| `ChatHub-macOS-arm64.dmg` | `8c9c13f676da7d739b3bb14818f9a81507bb8e7f55655bd4e204c21c2873d5ef` |
+| `chathub-1.3.5-macos-arm64.dmg` | `50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4` |
+| `ChatHub-macOS-arm64.dmg` (legacy-алиас) | `50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4` |
 | `qt672-codecs.zip` | `0e10aa4710145a138f2c1dc48baad874843a47a1eb6909519d32f277cc00bd12` |
 | `qt672-macos-codecs.tar.xz` | `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882` |
 | `chathub-1.3.5-linux-ffmpeg.tar.gz` | `6691bb92292b4a7429aacb99c6706cb8fee047da97ebafa6487164eedb5feb59` |
 
 Windows-установщик и ZIP полностью офлайн: внутри `runtime.zip` с Python 3.12,
-PyQt6/QtWebEngine 6.7.2 и кодеками H.264/AAC. Хеш `ChatHub-macOS-arm64.dmg`
-заполняется после пересборки на macOS.
+PyQt6/QtWebEngine 6.7.2 и кодеками H.264/AAC. Новый macOS-апдейтер ищет
+версионированный DMG, затем fallback на legacy-имя; старые апдейтеры
+macOS (<= 1.3.5) находят legacy-алиас `ChatHub-macOS-arm64.dmg`.

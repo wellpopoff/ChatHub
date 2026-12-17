@@ -32,7 +32,19 @@ GET https://api.github.com/repos/wellpopoff/ChatHub/releases/latest
 |---|---|
 | Linux | `chathub-<версия>-linux-installer.run` |
 | Windows | `chathub-<версия>-windows-installer.exe` (fallback: `ChatHubSetup.exe`) |
-| macOS | `ChatHub-macOS-arm64.dmg` |
+| macOS | `chathub-<версия>-macos-arm64.dmg` (fallback: `ChatHub-macOS-arm64.dmg`) |
+
+Для macOS имя файла версионируется так же, как у Linux и Windows.
+Новый апдейтер сначала ищет точное `chathub-<версия>-macos-arm64.dmg`,
+затем версионированные варианты `chathub-*-macos-arm64.dmg`, а для старых
+релизов — `ChatHub-macOS-arm64.dmg` / `ChatHub-*.dmg`.
+
+> **Совместимость старых клиентов.** Установленные версии macOS <= 1.3.5
+> искали в релизе только `ChatHub-macOS-arm64.dmg` или `ChatHub-*.dmg`
+> (с учётом регистра). Чтобы они могли обновиться на следующий релиз, в
+> GitHub Release нужно временно прикладывать legacy-алиас
+> `ChatHub-macOS-arm64.dmg` (и `.sha256`) с тем же содержимым, что и
+> версионированный DMG. В Release `v1.3.5` такой алиас оставлен.
 
 Для проверки целостности используется SHA-256:
 
@@ -84,9 +96,14 @@ updates/skipped_version
 
 1. Соберите артефакты (`dist/`), обновите `VERSION`.
 2. Создайте GitHub Release с тегом `v<версия>`.
-3. Приложите три установщика и их `.sha256`.
-4. Убедитесь, что GitHub API отдаёт `digest` или приложен `.sha256`.
-5. Проверьте обновление с предыдущей версии.
+3. Приложите три установщика и их `.sha256`, включая
+   `chathub-<версия>-macos-arm64.dmg` и `.sha256`.
+4. На переходный период приложите legacy-алиас macOS
+   `ChatHub-macOS-arm64.dmg` и `ChatHub-macOS-arm64.dmg.sha256` (копия того
+   же DMG) для автообновления старых клиентов macOS <= 1.3.5.
+5. Убедитесь, что GitHub API отдаёт `digest` или приложен `.sha256`.
+6. Проверьте обновление с предыдущей версии (и со старой, и с новой
+   версии апдейтера).
 
 ## Проверка
 

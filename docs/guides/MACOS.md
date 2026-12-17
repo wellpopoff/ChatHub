@@ -22,7 +22,7 @@ Chat Hub открывает официальные веб-версии **Янд�
 
 ### DMG
 
-1. Откройте `ChatHub-macOS-arm64.dmg`.
+1. Откройте `chathub-1.3.5-macos-arm64.dmg`.
 2. Перетащите **Chat Hub** в **Applications**.
 3. Запустите из Launchpad или Applications.
 4. При первом запуске разрешите микрофон, камеру и запись экрана.

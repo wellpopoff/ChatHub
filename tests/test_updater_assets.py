@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -70,18 +71,52 @@ class UpdaterAssetTests(unittest.TestCase):
         self.assertIsNotNone(asset)
         self.assertEqual(asset["name"], "chathub-1.3.6-linux-installer.run")
 
-    def test_macos_dmg_asset(self):
+    def test_macos_versioned_dmg_asset(self):
+        release = _release(
+            "v1.3.6",
+            [
+                "chathub-1.3.6-macos-arm64.dmg",
+                "chathub-1.3.6-macos-arm64.dmg.sha256",
+                "chathub-1.3.6-windows-installer.exe",
+            ],
+        )
+        asset = updater.select_asset(release, "macos")
+        self.assertIsNotNone(asset)
+        self.assertEqual(asset["name"], "chathub-1.3.6-macos-arm64.dmg")
+        self.assertEqual(
+            updater.ASSET_NAMES["macos"].format(version="1.3.6"),
+            "chathub-1.3.6-macos-arm64.dmg",
+        )
+
+    def test_macos_prefers_versioned_over_legacy(self):
+        release = _release(
+            "v1.3.6",
+            [
+                "ChatHub-macOS-arm64.dmg",
+                "chathub-1.3.6-macos-arm64.dmg",
+            ],
+        )
+        asset = updater.select_asset(release, "macos")
+        self.assertIsNotNone(asset)
+        self.assertEqual(asset["name"], "chathub-1.3.6-macos-arm64.dmg")
+
+    def test_macos_legacy_unversioned_asset(self):
         release = _release(
             "v1.3.5",
             [
                 "ChatHub-macOS-arm64.dmg",
                 "ChatHub-macOS-arm64.dmg.sha256",
-                "chathub-1.3.5-windows-installer.exe",
             ],
         )
         asset = updater.select_asset(release, "macos")
         self.assertIsNotNone(asset)
         self.assertEqual(asset["name"], "ChatHub-macOS-arm64.dmg")
+
+    def test_macos_legacy_camelcase_versioned_asset(self):
+        release = _release("v1.3.6", ["ChatHub-1.3.6-macOS-arm64.dmg"])
+        asset = updater.select_asset(release, "macos")
+        self.assertIsNotNone(asset)
+        self.assertEqual(asset["name"], "ChatHub-1.3.6-macOS-arm64.dmg")
 
     def test_resolve_sha_from_matching_sidecar(self):
         release = _release(
@@ -93,6 +128,75 @@ class UpdaterAssetTests(unittest.TestCase):
         )
         asset = updater.select_asset(release, "windows")
         self.assertEqual(asset["name"], "chathub-1.3.6-windows-installer.exe")
+
+
+class UpdaterCheckTests(unittest.TestCase):
+    def test_macos_update_uses_versioned_asset(self):
+        release = {
+            "tag_name": "v1.3.6",
+            "assets": [
+                {
+                    "name": "chathub-1.3.6-macos-arm64.dmg",
+                    "browser_download_url": "https://example.test/chathub-1.3.6-macos-arm64.dmg",
+                    "size": 123,
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "VERSION").write_text("1.3.5\n", encoding="utf-8")
+            with mock.patch.object(
+                updater, "fetch_latest_release", return_value=release
+            ), mock.patch.object(
+                updater, "resolve_sha256", return_value="a" * 64
+            ):
+                info = updater.check_for_update(tmp, platform_name="macos")
+        self.assertIsNotNone(info)
+        self.assertEqual(info.version, "1.3.6")
+        self.assertEqual(info.asset_name, "chathub-1.3.6-macos-arm64.dmg")
+
+    def test_macos_update_from_legacy_release(self):
+        release = {
+            "tag_name": "v1.3.5",
+            "assets": [
+                {
+                    "name": "ChatHub-macOS-arm64.dmg",
+                    "browser_download_url": "https://example.test/ChatHub-macOS-arm64.dmg",
+                    "size": 123,
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "VERSION").write_text("1.3.1\n", encoding="utf-8")
+            with mock.patch.object(
+                updater, "fetch_latest_release", return_value=release
+            ), mock.patch.object(
+                updater, "resolve_sha256", return_value="b" * 64
+            ):
+                info = updater.check_for_update(tmp, platform_name="macos")
+        self.assertIsNotNone(info)
+        self.assertEqual(info.asset_name, "ChatHub-macOS-arm64.dmg")
+
+    def test_old_updater_pattern_finds_legacy_alias(self):
+        # Старый апдейтер (<=1.3.5) искал "ChatHub-macOS-arm64.dmg" и
+        # "ChatHub-*.dmg". В новом релизе должен оставаться legacy-алиас.
+        release = _release(
+            "v1.3.6",
+            [
+                "chathub-1.3.6-macos-arm64.dmg",
+                "ChatHub-macOS-arm64.dmg",
+            ],
+        )
+        names = [asset["name"] for asset in release["assets"]]
+        old_pattern_match = [
+            name
+            for name in names
+            if name == "ChatHub-macOS-arm64.dmg"
+            or (
+                name.startswith("ChatHub-")
+                and name.endswith(".dmg")
+            )
+        ]
+        self.assertEqual(old_pattern_match, ["ChatHub-macOS-arm64.dmg"])
 
 
 class UpdaterVersionTests(unittest.TestCase):

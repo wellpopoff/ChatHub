@@ -182,7 +182,7 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
   SHA-256 DMG пишется автоматически. Для папок в облачной синхронизации
   добавлен `CHATHUB_MACOS_VENV` (вынести `.venv-macos` наружу). Yandex Disk
   может портить symlink-раскладку уже распакованных `.app` в `dist/` —
-  надёжный артефакт для установки — `dist/ChatHub-macOS-arm64.dmg` и
+  надёжный артефакт для установки — `dist/chathub-1.3.5-macos-arm64.dmg` и
   `payload.zip` внутри мастера.
 - **macOS 1.3.1: кодеки H.264/AAC и проверка в установщике** — 15.12.2026.
   Собран `installers/macos/codecs/qt672-macos-codecs.tar.xz` (SHA-256
@@ -194,10 +194,13 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
   установки; при отсутствии предупреждает, но не блокирует. Пункт Chromium
   на macOS скрыт. Собраны `.app`, `Chat Hub Setup.app` и DMG 1.3.1; проверены
   кодеки (`.app`, DMG, portable), подпись, `--check`, портативная установка.
-- **Версия 1.3.5: автозагрузка** — 16.12.2026. `VERSION` 1.3.5; добавлен `src/autostart.py` (Linux `.desktop` в `~/.config/autostart`, Windows `HKCU\...\Run`, macOS `LaunchAgent`), галочка «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, удаление записей при удалении приложения, тесты `tests/test_autostart.py`; пакет/установщики включают `autostart.py`. Linux-пакеты 1.3.5 собраны; Windows 1.3.5 пересобран как офлайн: `chathub-1.3.5-windows-installer.exe` (имя с версией, как у Linux) и `chathub-1.3.5-windows.zip` со встроенным `runtime.zip` (Python 3.12 + PyQt6/QtWebEngine 6.7.2 + кодеки), без скачиваний при установке; `updater.py` выбирает версионированное имя с fallback на `ChatHubSetup.exe`; проверены офлайн-установка, кодеки, автообновление и тесты, артефакты добавлены в Release v1.3.5. macOS 1.3.5 собрана 17.12.2026 на macOS 27.3 / arm64 с `updater`/`autostart` (LaunchAgent), кодеками H.264/AAC и режимами интеграция/portable; DMG `ChatHub-macOS-arm64.dmg` (SHA-256 `8c9c13f676da7d739b3bb14818f9a81507bb8e7f55655bd4e204c21c2873d5ef`) проверен (подпись, `--check`, портативная установка, `--codec-check`) и добавлен в Release v1.3.5; исправлено чтение версии в macOS-бандле
+- **Версия 1.3.5: автозагрузка** — 16.12.2026. `VERSION` 1.3.5; добавлен `src/autostart.py` (Linux `.desktop` в `~/.config/autostart`, Windows `HKCU\...\Run`, macOS `LaunchAgent`), галочка «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, удаление записей при удалении приложения, тесты `tests/test_autostart.py`; пакет/установщики включают `autostart.py`. Linux-пакеты 1.3.5 собраны; Windows 1.3.5 пересобран как офлайн: `chathub-1.3.5-windows-installer.exe` (имя с версией, как у Linux) и `chathub-1.3.5-windows.zip` со встроенным `runtime.zip` (Python 3.12 + PyQt6/QtWebEngine 6.7.2 + кодеки), без скачиваний при установке; `updater.py` выбирает версионированное имя с fallback на `ChatHubSetup.exe`; проверены офлайн-установка, кодеки, автообновление и тесты, артефакты добавлены в Release v1.3.5. macOS 1.3.5 собрана 17.12.2026 на macOS 27.3 / arm64 с `updater`/`autostart` (LaunchAgent), кодеками H.264/AAC и режимами интеграция/portable; DMG `chathub-1.3.5-macos-arm64.dmg` (SHA-256 `50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4`) проверен (подпись, `--check`, портативная установка, `--codec-check`) и добавлен в Release v1.3.5; исправлено чтение версии в macOS-бандле
   (`updater.read_version` смотрит `Contents/Resources/VERSION`, иначе
   приложение считало версию `unknown` и предлагало обновиться на 1.3.5);
-  тесты `tests/` (15) проходят.
+  тесты `tests/` (21) проходят. Имя DMG версионируется
+  (`chathub-<версия>-macos-arm64.dmg`); для совместимости со старыми
+  апдейтерами macOS <= 1.3.5 в релиз прикладывается legacy-алиас
+  `ChatHub-macOS-arm64.dmg`.
 - **Версия 1.3.3 и аудит ошибок** — 16.12.2026. `VERSION` 1.3.3. Исправлены: отсутствующий `Path` в helper’е обновления `app.py`, определение версии в `updater.py` для установленной копии, чтение `updates/repo` в главном потоке, подсказка про интернет при 404; удалены неиспользуемые импорты в установщиках. Ruff/pyflakes — чисто; mock e2e 1.3.4 → 1.3.5 (SHA-256, установка, сохранение `UserData`) — пройден. Linux-пакеты 1.3.3 собраны; локально установленная 1.3.2 не трогалась. Для реального обновления нужен GitHub Release v1.3.5 с asset’ами.
 - **Версия 1.3.2 и проверка автообновления** — 16.12.2026. `VERSION` 1.3.2. Linux-пакеты 1.3.2 собраны. Автообновление проверено end-to-end на mock GitHub API: 1.3.1 → v1.3.2 → SHA-256 → загрузка → `.run --auto` → `UserData` сохранён. Репозиторий исправлен на реальный `wellpopoff/ChatHub` (там опубликован Release v1.3.1); сообщение 404 уточнено, добавлена настройка `updates/repo`.
 - **Автообновление** — 1.3.1. `src/updater.py` + `docs/UPDATER.md`: GitHub Releases `wellpopoff/ChatHub`, стабильные релизы, asset’ы `.run`/`ChatHubSetup.exe`/`.dmg`, SHA-256, пункт «Система → Проверить обновления…», автопроверка через 12 сек и раз в 24 часа, подтверждение пользователя, helper-обновление.
@@ -266,7 +269,7 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 ```
 
 В такой папке после сборки надёжный артефакт для установки —
-`dist/ChatHub-macOS-arm64.dmg` (внутри `.app` и `Chat Hub Setup.app`);
+`dist/chathub-1.3.5-macos-arm64.dmg` (внутри `.app` и `Chat Hub Setup.app`);
 распакованные `.app` в `dist/` синхронизация может со временем повредить
 (появляются `* (2)`, падает `codesign --verify`).
 
@@ -277,7 +280,7 @@ bash installers/macos/create_signing_cert.command
 ```
 
 Результат: `dist/Chat Hub.app`, `dist/Chat Hub Setup.app`,
-`dist/ChatHub-macOS-arm64.dmg` (приложение + мастер внутри DMG).
+`dist/chathub-1.3.5-macos-arm64.dmg` (приложение + мастер внутри DMG).
 
 Кодеки проверяются так:
 
@@ -300,8 +303,8 @@ bash installers/macos/create_signing_cert.command
 `--codec-check` → 0, подпись «ChatHub Local Signing» валидна, `--check`
 показывает кодеки «Готово», портативная установка и проверка кодеков
 установленной копии пройдены; в сборку входят `updater` и `autostart`,
-`ChatHub-macOS-arm64.dmg` 1.3.5 (SHA-256
-`8c9c13f676da7d739b3bb14818f9a81507bb8e7f55655bd4e204c21c2873d5ef`)
+`chathub-1.3.5-macos-arm64.dmg` 1.3.5 (SHA-256
+`50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4`)
 опубликован в Release v1.3.5. Ручные проверки TCC/звонков/экрана и реального
 MP4 ещё нужны.
 

@@ -68,7 +68,7 @@
 
 ## macOS
 
-- Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/ChatHub-macOS-arm64.dmg`.
+- Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/chathub-1.3.5-macos-arm64.dmg`.
 - Спецификации PyInstaller: `installers/macos/chathub.spec` (приложение) и `setup.spec` (мастер).
 - Qt-мастер: `installer_macos.py` (ядро/CLI), `installer_gui.py` (QWizard), режимы «интеграция»/«portable», встроенный `GUIDE.md`; payload — `Contents/Resources/payload.zip`.
 - Инструкции: `docs/BUILD_MACOS.md`, `docs/INSTALLER_MACOS.md`; для пользователя — `docs/README_MACOS.md`.
@@ -92,29 +92,31 @@
   PyQt6 6.7.1 / Qt 6.7.2 / WebEngine 6.7.0 / WebEngine-Qt6 6.7.2, применяет
   патч до PyInstaller и проверяет `--codec-check` до сборки.
 - Артефакты: `dist/Chat Hub.app`, `dist/Chat Hub Setup.app`,
-  `dist/ChatHub-macOS-arm64.dmg` (339 МБ). SHA-256 DMG:
-  `8c9c13f676da7d739b3bb14818f9a81507bb8e7f55655bd4e204c21c2873d5ef`;
-  payload.zip: `84c14c681c21d74daeb502b639b43827278f767746dc3befd34523c64aacfbb7`.
+  `dist/chathub-1.3.5-macos-arm64.dmg` (339 МБ). SHA-256 DMG:
+  `50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4`;
+  payload.zip: `7198a89089a971d83d61809d5ea466aedadfc04d1e2de414b57f191493121eac`.
   DMG и `.sha256` опубликованы в Release `v1.3.5`.
 - Проверки macOS 1.3.5: версия в `Info.plist` и `VERSION` — 1.3.5; DMG
   смонтирован и проверен (0 дубликатов `* (2)`, `codesign` валиден, подпись
   «ChatHub Local Signing»); `Chat Hub --codec-check` → exit 0 у `.app`, у
   копии из DMG и портативной установки; `Chat Hub Setup --check` → exit 0;
-  `--auto --portable` создаёт профиль `Main`; юнит-тесты (15) проходят;
+  `--auto --portable` создаёт профиль `Main`; юнит-тесты (21) проходят;
+  имя DMG версионируется как у Linux/Windows (`chathub-<версия>-macos-arm64.dmg`),
+  для старых апдейтеров в Release остаётся алиас `ChatHub-macOS-arm64.dmg`;
   при запуске приложение видит версию 1.3.5 и пишет в журнал
   `Updates: latest version 1.3.5` (без ложного предложения обновиться);
   `GUIDE.md` совпадает с `docs/guides/MACOS.md`.
 - Сборка идёт в локальном временном каталоге вне проекта; готовые `.app`,
   установщик и DMG копируются в `dist/` через `ditto` только после подписи
   и упаковки, после чего подпись итоговых копий проверяется, а SHA-256 DMG
-  пишется в `dist/ChatHub-macOS-arm64.dmg.sha256`. Для проектов в облачной
+  пишется в `dist/chathub-1.3.5-macos-arm64.dmg.sha256`. Для проектов в облачной
   папке окружение сборки выносится наружу через `CHATHUB_MACOS_VENV`
   (по умолчанию остаётся `.venv-macos`).
 - **Важно про Yandex Disk:** облачная синхронизация папки проекта может
   со временем подменить symlink-каталоги `.framework` в распакованных
   `dist/Chat Hub.app` / `dist/Chat Hub Setup.app` на пустые папки и `* (2)`,
   из-за чего `codesign --verify` для них падает. Архивы `payload.zip` и
-  `dist/ChatHub-macOS-arm64.dmg` при этом остаются чистыми и валидными;
+  `dist/chathub-1.3.5-macos-arm64.dmg` при этом остаются чистыми и валидными;
   для установки используйте DMG (внутри `.app` и `Chat Hub Setup.app`) или
   копию вне синхронизируемой папки.
 - Проверено: `"Chat Hub --codec-check"` → `h264_aac: probably` (код 0) у `.app`,

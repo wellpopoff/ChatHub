@@ -1,7 +1,7 @@
 # Chat Hub — сборка macOS (Apple Silicon)
 
 Подробная инструкция: как собрать `Chat Hub.app`, `Chat Hub Setup.app` и
-`ChatHub-macOS-arm64.dmg` из исходников. Версия: **1.3.5**.
+`chathub-1.3.5-macos-arm64.dmg` из исходников. Версия: **1.3.5**.
 
 Сборка выполняется **только на Mac с Apple Silicon (arm64)**. На Intel Mac и
 на Linux получить рабочий `.app` этим скриптом нельзя.
@@ -9,7 +9,7 @@
 Сборка 1.3.5 с кодеками H.264/AAC, автозагрузкой (`autostart.py`) и
 автообновлением (`updater.py`) собрана и проверена 17.12.2026 на macOS 27.3 /
 arm64: `Chat Hub --codec-check` → 0, подпись «ChatHub Local Signing»,
-`Chat Hub Setup.app --check`, портативная установка и 15 юнит-тестов пройдены;
+`Chat Hub Setup.app --check`, портативная установка и 21 юнит-тест пройдены;
 DMG опубликован в Release v1.3.5. Инструкция ниже описывает повторную сборку
 с нуля.
 
@@ -99,7 +99,7 @@ bash installers/macos/build_macos.command
 ГОТОВО
 Приложение: /Users/<вы>/ChatHub/dist/Chat Hub.app
 Установщик: /Users/<вы>/ChatHub/dist/Chat Hub Setup.app
-DMG:        /Users/<вы>/ChatHub/dist/ChatHub-macOS-arm64.dmg
+DMG:        /Users/<вы>/ChatHub/dist/chathub-1.3.5-macos-arm64.dmg
 ```
 
 Лог сборки пишется в:
@@ -159,7 +159,7 @@ build_macos.log
 ```
 dist/Chat Hub.app
 dist/Chat Hub Setup.app
-dist/ChatHub-macOS-arm64.dmg
+dist/chathub-1.3.5-macos-arm64.dmg
 ```
 
 - `.app` можно запускать сразу.
@@ -298,14 +298,14 @@ bash installers/macos/build_macos.command
 
 ```bash
 rm -rf .venv-macos build
-rm -rf "dist/Chat Hub.app" "dist/Chat Hub Setup.app" "dist/ChatHub-macOS-arm64.dmg"
+rm -rf "dist/Chat Hub.app" "dist/Chat Hub Setup.app" "dist/chathub-1.3.5-macos-arm64.dmg"
 bash installers/macos/build_macos.command
 ```
 
 Скрипт собирает `.app`/установщик/DMG в локальном временном каталоге
 (`${TMPDIR:-/private/tmp}/chathub-macos-build.*`), копирует в `dist/` только
 готовые артефакты, проверяет их подпись после копирования и записывает
-`dist/ChatHub-macOS-arm64.dmg.sha256`.
+`dist/chathub-1.3.5-macos-arm64.dmg.sha256`.
 
 Если проект лежит в облачной папке (Yandex Disk, Dropbox, iCloud и т.п.),
 синхронизация может портить symlink-раскладку `.framework`:
@@ -314,7 +314,7 @@ bash installers/macos/build_macos.command
   распакованных `dist/Chat Hub.app` / `dist/Chat Hub Setup.app` на пустые
   папки и `* (2)` — тогда `codesign --verify` для них падает с
   «unsealed contents… embedded framework». Архивы `payload.zip` и
-  `dist/ChatHub-macOS-arm64.dmg` при этом остаются чистыми; для установки
+  `dist/chathub-1.3.5-macos-arm64.dmg` при этом остаются чистыми; для установки
   используйте DMG (внутри `.app` и `Chat Hub Setup.app`) или копию вне
   синхронизируемой папки. После сборки в такой папке проверяйте
   `codesign --verify --deep --strict` и отсутствие файлов `* (2)`.
@@ -449,7 +449,7 @@ xcode-select --install
 
 - Проверьте свободное место (`df -h`).
 - Закройте старый смонтированный образ **Chat Hub** в Finder.
-- Удалите `dist/ChatHub-macOS-arm64.dmg` и повторите сборку.
+- Удалите `dist/chathub-1.3.5-macos-arm64.dmg` и повторите сборку.
 
 ### Приложение не запускается
 
@@ -525,7 +525,7 @@ open "dist/Chat Hub.app"
 ```
 dist/Chat Hub.app
 dist/Chat Hub Setup.app
-dist/ChatHub-macOS-arm64.dmg
+dist/chathub-1.3.5-macos-arm64.dmg
 ```
 
 ---
