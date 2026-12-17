@@ -1,6 +1,6 @@
 # ChatHub — состояние проекта для продолжения работы
 
-Дата снимка: 16.12.2026. Версия: **1.3.5**.
+Дата снимка: 17.12.2026. Версия: **1.3.5**.
 
 Инструкция для новой сессии/агента: `AGENTS.md` (читается автоматически).
 
@@ -21,27 +21,34 @@
 
 ## GitHub и лицензия
 
-- Проект подготовлен к публикации на GitHub. Добавлены: `LICENSE` (MIT),
+- Репозиторий опубликован: <https://github.com/wellpopoff/ChatHub>
+  (ветка `main`, remote `origin`), сайт проекта —
+  <https://wellpopoff.github.io/ChatHub/>. Добавлены: `LICENSE` (MIT),
   публичный `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`,
   `.gitignore`, `.gitattributes`, шаблоны issue и
   `.github/workflows/ci.yml` (проверка синтаксиса Python/shell и гигиены
   репозитория). Инструкция по публикации и релизу —
-  `docs/GITHUB_RELEASE.md`, заметки релиза — `docs/releases/1.3.5.md`.
+  `docs/GITHUB_RELEASE.md`, заметки релизов — `docs/releases/`.
 - В git хранятся только исходники, документация, скрипты и небольшие
   текстовые ассеты. Исключены через `.gitignore`: `dist/`, `build/`,
   `.venv*`, `__pycache__/`, `*.log`, `.DS_Store`, архивы кодеков
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
-  Releases (v1.3.5). `dist/ChatHub-macOS-arm64.dmg` и остальные крупные
-  файлы остаются локально для загрузки в релиз.
-- Локальный git-репозиторий инициализирован (`main`, первый коммит), без
-  удалённого `origin`; отправка на GitHub не выполнялась. Команды создания
-  репозитория и релиза — в `docs/GITHUB_RELEASE.md`.
+  Releases.
+- В Release `v1.3.5` (Latest, 16.12.2026) опубликованы Linux- и
+  Windows-артефакты 1.3.5, архив ffmpeg и кодек-патчи; их SHA-256 совпадают
+  с локальными `dist/` и файлами в `installers/`. `ChatHub-macOS-arm64.dmg`
+  остаётся сборкой 1.3.1 — macOS 1.3.5 ещё нужно пересобрать на Apple Silicon
+  и добавить в релиз.
 - Код проекта — MIT; сторонние компоненты (Qt/PyQt6/QtWebEngine, ffmpeg,
   кодек-патчи Fsu0413, H.264/AAC) сохраняют собственные лицензии.
 
 ## Linux
 
+- Статус: **1.3.5 собрана и опубликована** в Release `v1.3.5` —
+  `chathub-1.3.5-linux-installer.run` (SHA-256
+  `86a5fdcdd7d8e563e182b0e913cae06497995c1f8364eb8803c6ba8ec5f6c287`) и
+  `chathub-1.3.5-linux-ffmpeg.tar.gz`.
 - Установка/обновление: `installers/linux/install_linux.sh` (проверяет и при необходимости сама ставит зависимости через `dnf`/`apt` с sudo).
 - Сборка пакетов: `installers/linux/build_linux_package.sh` → `dist/chathub-<версия>-linux.tar.gz` и `.run`.
 - Запуск установленного приложения: `run_linux.sh`, лог — `~/.local/share/ChatHub/chathub.log`.
@@ -223,10 +230,10 @@ cd /tmp/chathub-1.3.5-linux
 bash install_linux.sh
 ```
 
-Версия 1.3.5: Linux-пакеты собраны (см. `dist/`); Windows и macOS нужно
-пересобрать под 1.3.5 (предыдущие 1.3.1 собраны с кодек-патчем H.264/AAC).
-Обновление 1.3.4 → 1.3.5 проверено на Linux через mock GitHub API и опубликованный Release `v1.3.5`. Для Windows/macOS добавьте их asset’ы в релиз
-(`chathub-1.3.5-linux-installer.run`, `chathub-1.3.5-windows-installer.exe`,
-`ChatHub-macOS-arm64.dmg` и `.sha256`). Инструкции:
+Версия 1.3.5: Linux- и Windows-пакеты собраны и опубликованы в Release `v1.3.5`
+(см. `dist/` и <https://github.com/wellpopoff/ChatHub/releases/tag/v1.3.5>).
+Обновление 1.3.4 → 1.3.5 проверено на Linux через mock GitHub API и
+опубликованный Release `v1.3.5`. macOS остаётся на 1.3.1 — `ChatHub-macOS-arm64.dmg`
+1.3.5 нужно пересобрать на Apple Silicon и добавить в релиз. Инструкции:
 `docs/BUILD_WINDOWS.md`, `docs/BUILD_MACOS.md`, `docs/INSTALLER_WINDOWS.md`,
 `docs/INSTALLER_MACOS.md`.

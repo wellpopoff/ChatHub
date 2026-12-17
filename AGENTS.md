@@ -65,9 +65,10 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
 
 Репозиторий не содержит `UserData`, `.venv*`, `dist/`, `build/`, логов и
 крупных бинарных ассетов кодеков — они исключены через `.gitignore` и
-публикуются в GitHub Releases (см. `docs/GITHUB_RELEASE.md`). Текущий
-локальный репозиторий инициализирован (ветка `main`), без удалённого
-`origin`.
+публикуются в GitHub Releases (см. `docs/GITHUB_RELEASE.md`). Репозиторий
+опубликован: <https://github.com/wellpopoff/ChatHub>, remote `origin`, ветка
+`main`; сайт проекта — <https://wellpopoff.github.io/ChatHub/>. Последний
+релиз — `v1.3.5` (Linux и Windows 1.3.5; macOS пока 1.3.1).
 
 ## Важные архитектурные решения
 
@@ -227,19 +228,20 @@ installers\windows\build_windows_package.bat
 installers\windows\build_windows_installer.bat
 ```
 
-Результат: `dist\chathub-<версия>-windows.zip` и
-`dist\chathub-1.3.5-windows-installer.exe` (+ `.sha256`) и
-`dist\chathub-1.3.5-windows.zip` (+ `.sha256`). На целевом ПК: распаковать
-ZIP и запустить `setup_windows.bat` (распакует встроенный `runtime.zip` в
-`runtime\`, интернет не нужен) либо запустить
-`chathub-1.3.5-windows-installer.exe` (офлайн-режимы «интеграция»/«portable», встроенная
-«Справка»). Системный Python на целевом ПК не нужен.
+Результат: `dist\chathub-<версия>-windows-installer.exe` и
+`dist\chathub-<версия>-windows.zip` (+ `.sha256`). В 1.3.5 это
+`chathub-1.3.5-windows-installer.exe` и `chathub-1.3.5-windows.zip`. На
+целевом ПК: распаковать ZIP и запустить `setup_windows.bat` (распакует
+встроенный `runtime.zip` в `runtime\`, интернет не нужен) либо запустить
+`chathub-1.3.5-windows-installer.exe` (офлайн-режимы «интеграция»/«portable»,
+встроенная «Справка»). Системный Python на целевом ПК не нужен.
 
-1.3.1 пересобраны 15.12.2026 с кодек-патчем H.264/AAC
+В 1.3.5 Windows-сборки собраны с кодек-патчем H.264/AAC
 (`installers/windows/codecs/qt672-codecs.zip`, Qt 6.7.2 Fsu0413;
-PyQt6 зафиксирован на 6.7.1/Qt 6.7.2). Проверено: установка через
-`chathub-1.3.5-windows-installer.exe` (имя с версией) и `setup_windows.bat`,
-офлайн-установка без сети, реальный MP4 H.264+AAC играет.
+PyQt6 зафиксирован на 6.7.1/Qt 6.7.2) и опубликованы в Release `v1.3.5`.
+Проверено: установка через `chathub-1.3.5-windows-installer.exe` (имя с
+версией) и `setup_windows.bat`, офлайн-установка без сети, реальный MP4
+H.264+AAC играет.
   На Windows GPU-ускорение и hardware video decode включены (disable-gpu —
   только Linux), чтобы видео в чатах не тормозило.
 

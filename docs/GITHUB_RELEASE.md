@@ -5,13 +5,23 @@
 публикуются в **GitHub Releases** (лимит GitHub — 100 МБ на файл, поэтому
 хранить их в обычном git нельзя).
 
+## Текущее состояние
+
+- Репозиторий: <https://github.com/wellpopoff/ChatHub> (`origin`, ветка `main`).
+- Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
+- Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5` (Latest,
+  16.12.2026).
+- В Release `v1.3.5` загружены Linux- и Windows-артефакты 1.3.5, архив
+  ffmpeg и патчи кодеков. `ChatHub-macOS-arm64.dmg` пока остаётся сборкой
+  1.3.1: macOS 1.3.5 нужно пересобрать на Apple Silicon и добавить в релиз.
+
 ## Что в git, а что в Releases
 
 | Файл / каталог | В git | Где публиковать |
 |---|---|---|
 | `src/`, `docs/`, `assets/`, `installers/` (скрипты и README) | да | — |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | да | — |
-| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.5` |
+| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.5` (Linux/Windows); macOS — после пересборки 1.3.5 |
 | `build/`, `build_macos.log`, `.venv*`, `__pycache__/` | нет | не публиковать |
 | `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ) | нет | Release `v1.3.5` |
 | `installers/windows/codecs/qt672-codecs.zip` (88 МБ) | нет | Release `v1.3.5` |
@@ -20,21 +30,24 @@
 В репозитории остаются README кодеков и исходный код; при чистом клоне
 бинарные ассеты нужно скачать из Release и положить на место (см. ниже).
 
-## Первая публикация репозитория
+## Публикация репозитория
 
-Локальный git-репозиторий уже инициализирован, ветка `main`, первый коммит
-сделан. Создайте удалённый репозиторий и отправьте ветку:
+Репозиторий уже опубликован: <https://github.com/wellpopoff/ChatHub>.
+Локальная ветка `main` синхронизируется с `origin/main`:
 
 ```bash
 cd ChatHub
 git status
-gh repo create ChatHub --public --source=. --remote=origin --push
+git fetch origin
+git push origin main
 ```
 
-Если репозиторий уже создан вручную:
+Команды для пересоздания репозитория с нуля (справочно):
 
 ```bash
-git remote add origin https://github.com/<USER>/ChatHub.git
+gh repo create ChatHub --public --source=. --remote=origin --push
+# или:
+git remote add origin https://github.com/wellpopoff/ChatHub.git
 git push -u origin main
 ```
 
@@ -75,8 +88,6 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
      "dist/chathub-1.3.5-windows-installer.exe.sha256" \
      "dist/chathub-1.3.5-windows.zip" \
      "dist/chathub-1.3.5-windows.zip.sha256" \
-     "dist/ChatHub-macOS-arm64.dmg" \
-     "dist/ChatHub-macOS-arm64.dmg.sha256" \
      "dist/chathub-1.3.5-linux-ffmpeg.tar.gz" \
      "dist/chathub-1.3.5-linux-ffmpeg.tar.gz.sha256" \
      "installers/windows/codecs/qt672-codecs.zip" \
@@ -85,8 +96,10 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
      --notes-file docs/releases/1.3.5.md
    ```
 
-   `dist/Chat Hub.app` и `dist/Chat Hub Setup.app` отдельно прикреплять не
-   нужно: оба уже внутри `ChatHub-macOS-arm64.dmg`.
+   `dist/ChatHub-macOS-arm64.dmg` (1.3.1) остаётся в релизе `v1.3.1`; в
+   `v1.3.5` его нужно добавить только после пересборки macOS 1.3.5 на Apple
+   Silicon. `dist/Chat Hub.app` и `dist/Chat Hub Setup.app` отдельно
+   прикреплять не нужно: оба уже внутри DMG.
 
 4. Проверьте страницу релиза в браузере: все файлы доступны, размеры
    совпадают, описание отображается.
@@ -97,7 +110,7 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
 кодеков. Скачайте ассеты релиза и разместите их:
 
 ```bash
-gh release download v1.3.5 -R <USER>/ChatHub \
+gh release download v1.3.5 -R wellpopoff/ChatHub \
   -p "qt672-codecs.zip" \
   -p "qt672-macos-codecs.tar.xz" \
   -p "chathub-1.3.5-linux-ffmpeg.tar.gz" -D /tmp/chathub-assets
