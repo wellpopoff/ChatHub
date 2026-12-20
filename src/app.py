@@ -275,11 +275,20 @@ def _install_exception_hook():
     sys.excepthook = hook
 
 
+# Шумные предупреждения QtWebEngine, которые забивают журнал и не несут
+# пользы при диагностике (Chromium повторяет их при каждой загрузке ресурсов).
+_QT_NOISE_MARKERS = (
+    "was preloaded using link preload but not used within a few seconds",
+)
+
+
 def _install_qt_message_handler():
     """Сохраняет предупреждения Qt/WebEngine в журнал."""
     def handler(mode, context, message):
         try:
             if _is_recent_js_message(message):
+                return
+            if any(marker in message for marker in _QT_NOISE_MARKERS):
                 return
             mode_text = str(getattr(mode, "name", mode)).lower()
             if ("warning" in mode_text or "critical" in mode_text
@@ -1795,6 +1804,7 @@ class ChatHubApp(QMainWindow):
         self.current_profile = None
         self.last_notified_tab_id = None
         self.profile_view_settings = {}
+        self._renderer_reloads = {}
 
         self.desktop_view_mode = True
         self.browser_zoom = 1.0
@@ -3368,8 +3378,8 @@ class ChatHubApp(QMainWindow):
         page.featurePermissionRequested.connect(self.on_permission_requested)
         page.titleChanged.connect(lambda title, tid=tab_id: self.on_title_changed(title, tid))
         page.renderProcessTerminated.connect(
-            lambda *args, tid=tab_id: log_line(
-                f"ChatHub {tid}: процесс страницы завершён {args}"
+            lambda status, code, tid=tab_id: self.on_render_process_terminated(
+                tid, status, code
             )
         )
         page.loadFinished.connect(
@@ -3389,6 +3399,43 @@ class ChatHubApp(QMainWindow):
         self.stacked_widget.addWidget(view)
         data = self._get_profile_view_settings(profile_name)
         view.set_view_mode(data["desktop_view"], data["zoom"])
+
+    def on_render_process_terminated(self, tab_id, status, exit_code):
+        """Обрабатывает падение renderer-процесса страницы.
+
+        Нормальное завершение (страница сама закрылась) не трогаем. При
+        аварийном падении (крах/kill) перезагружаем вкладку, чтобы она не
+        осталась пустой и не «зависала», но ограничиваем число попыток,
+        чтобы не зациклить перезагрузку при повторяющемся крахе.
+        """
+        status_name = str(getattr(status, "name", status))
+        log_line(
+            f"ChatHub {tab_id}: процесс страницы завершён "
+            f"status={status_name} code={exit_code}"
+        )
+        if status_name == "NormalTerminationStatus":
+            return
+        view = self.views.get(tab_id)
+        if view is None:
+            return
+        attempts = self._renderer_reloads.get(tab_id, 0)
+        if attempts >= 3:
+            log_line(
+                f"ChatHub {tab_id}: слишком много падений, "
+                "автоперезагрузка остановлена"
+            )
+            return
+        self._renderer_reloads[tab_id] = attempts + 1
+        log_line(f"ChatHub {tab_id}: автоперезагрузка после падения")
+        QTimer.singleShot(1000, lambda tid=tab_id: self._reload_tab_after_crash(tid))
+
+    def _reload_tab_after_crash(self, tab_id):
+        view = self.views.get(tab_id)
+        if view is not None:
+            try:
+                view.reload()
+            except Exception as exc:  # noqa: BLE001
+                log_line(f"ChatHub {tab_id}: не удалось перезагрузить: {exc}")
 
     def switch_tab(self, messenger, profile_name):
         tab_id = f"{messenger}_{profile_name}"
@@ -3566,8 +3613,9 @@ class ChatHubApp(QMainWindow):
         """Подключает права и демонстрацию экрана для попапов (например, звонок MAX)."""
         page.featurePermissionRequested.connect(self.on_permission_requested)
         page.renderProcessTerminated.connect(
-            lambda *args: log_line(
-                f"ChatHub popup: процесс страницы завершён {args}"
+            lambda status, code: log_line(
+                f"ChatHub popup: процесс страницы завершён "
+                f"status={getattr(status, 'name', status)} code={code}"
             )
         )
         page.loadFinished.connect(
