@@ -164,9 +164,9 @@ def _windows_is_enabled(app_dir: Path) -> bool:
     except ImportError:
         return False
     try:
-        expected = _windows_command(app_dir).strip().strip('"').lower()
+        expected = _windows_command(app_dir).strip().lower()
     except AutostartError:
-        expected = str(app_dir).lower()
+        expected = str(app_dir).strip().lower()
     try:
         with winreg.OpenKey(
             winreg.HKEY_CURRENT_USER,
@@ -179,7 +179,7 @@ def _windows_is_enabled(app_dir: Path) -> bool:
         return False
     if not isinstance(value, str):
         return False
-    return expected in value.lower()
+    return expected in value.strip().lower()
 
 
 def _windows_set_enabled(enabled: bool, app_dir: Path) -> None:

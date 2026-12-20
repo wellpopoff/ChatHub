@@ -1804,7 +1804,7 @@ class ChatHubApp(QMainWindow):
         self.current_profile = None
         self.last_notified_tab_id = None
         self.profile_view_settings = {}
-        self._renderer_reloads = {}
+        self._renderer_crash_times = {}
 
         self.desktop_view_mode = True
         self.browser_zoom = 1.0
@@ -2004,7 +2004,7 @@ class ChatHubApp(QMainWindow):
             log_line(f"Updates: check failed: {payload}")
             if manual:
                 hint = ""
-                if "соединени" in payload.lower() or "github api" in payload.lower():
+                if "нет соединения" in payload.lower():
                     hint = "\n\nПроверьте подключение к интернету."
                 QMessageBox.warning(
                     self, "Обновление",
@@ -3418,14 +3418,21 @@ class ChatHubApp(QMainWindow):
         view = self.views.get(tab_id)
         if view is None:
             return
-        attempts = self._renderer_reloads.get(tab_id, 0)
-        if attempts >= 3:
+        now = time.monotonic()
+        crash_window = 300.0
+        crashes = [
+            stamp for stamp in self._renderer_crash_times.get(tab_id, [])
+            if now - stamp < crash_window
+        ]
+        if len(crashes) >= 3:
+            self._renderer_crash_times[tab_id] = crashes
             log_line(
-                f"ChatHub {tab_id}: слишком много падений, "
+                f"ChatHub {tab_id}: слишком много падений за 5 минут, "
                 "автоперезагрузка остановлена"
             )
             return
-        self._renderer_reloads[tab_id] = attempts + 1
+        crashes.append(now)
+        self._renderer_crash_times[tab_id] = crashes
         log_line(f"ChatHub {tab_id}: автоперезагрузка после падения")
         QTimer.singleShot(1000, lambda tid=tab_id: self._reload_tab_after_crash(tid))
 
