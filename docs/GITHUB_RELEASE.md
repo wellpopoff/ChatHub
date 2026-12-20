@@ -9,8 +9,12 @@
 
 - Репозиторий: <https://github.com/wellpopoff/ChatHub> (`origin`, ветка `main`).
 - Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
-- Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5` (Latest,
-  16.12.2026).
+- Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v1.3.6`
+  (Latest, 20.12.2026).
+- В Release `v1.3.6` опубликованы Linux-артефакты 1.3.6:
+  `chathub-1.3.6-linux-installer.run` (+ `.sha256`) и
+  `chathub-1.3.6-linux-ffmpeg.tar.gz` (+ `.sha256`). Windows- и
+  macOS-сборки 1.3.6 нужно пересобрать на целевых ОС и добавить в релиз.
 - В Release `v1.3.5` загружены артефакты 1.3.5 для Linux, Windows и macOS
   (включая `chathub-1.3.5-macos-arm64.dmg` и `.sha256`), архив ffmpeg и патчи
   кодеков. Для совместимости со старыми апдейтерами macOS (<= 1.3.5)
@@ -61,6 +65,31 @@ git status --short
 git ls-files -z | xargs -0 du -h | sort -h | tail -20
 git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK: лишнего нет"
 ```
+
+## Создание релиза `v1.3.6`
+
+1. Соберите Linux-пакет и архив ffmpeg:
+
+   ```bash
+   bash installers/linux/build_linux_package.sh
+   tar -czf "dist/chathub-1.3.6-linux-ffmpeg.tar.gz" -C installers/linux ffmpeg
+   (cd dist && for f in *.sha256; do sha256sum -c "$f"; done)
+   ```
+
+2. Опубликуйте релиз с Linux-артефактами:
+
+   ```bash
+   gh release create v1.3.6 \
+     "dist/chathub-1.3.6-linux-installer.run" \
+     "dist/chathub-1.3.6-linux-installer.run.sha256" \
+     "dist/chathub-1.3.6-linux-ffmpeg.tar.gz" \
+     "dist/chathub-1.3.6-linux-ffmpeg.tar.gz.sha256" \
+     --title "Chat Hub 1.3.6" \
+     --notes-file docs/releases/1.3.6.md
+   ```
+
+3. Windows- и macOS-сборки 1.3.6 добавьте в релиз после пересборки на целевых ОС
+   (аналогично разделу `v1.3.5` ниже).
 
 ## Создание релиза `v1.3.5`
 
@@ -155,6 +184,15 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 - Не включайте GitHub Actions с секретами, если в них нет необходимости;
   в репозитории достаточно базового workflow проверки синтаксиса
   `.github/workflows/ci.yml`.
+
+## SHA-256 артефактов 1.3.6
+
+| Артефакт | SHA-256 |
+|---|---|
+| `chathub-1.3.6-linux-installer.run` | `89a1652aec47f9949740114016e84bdb5088af410968b85d065857197cb44e7c` |
+| `chathub-1.3.6-linux-ffmpeg.tar.gz` | `840b5522d2b7b3e692648664b999c7df04a9dfad9de0b1ba316c70eb6c639f5e` |
+
+Windows- и macOS-сборки 1.3.6 заполняются после пересборки на целевых ОС.
 
 ## SHA-256 артефактов 1.3.5
 

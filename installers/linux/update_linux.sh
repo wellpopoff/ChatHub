@@ -1,7 +1,7 @@
 #!/bin/bash
 # Обновление Chat Hub из нового архива или каталога с установщиком.
 # Примеры:
-#   bash update_linux.sh chathub-1.3.5-linux.tar.gz
+#   bash update_linux.sh chathub-1.3.6-linux.tar.gz
 #   bash update_linux.sh /путь/к/распакованному/chathub-1.3.5-linux
 
 set -u

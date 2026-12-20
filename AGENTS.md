@@ -23,7 +23,7 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
 **Яндекс Телемост** и **MAX** в одном окне: профили, вкладки, приватность,
 уведомления, обход TUN/VPN, выбор источника демонстрации экрана.
 
-Текущая версия: **1.3.5**.
+Текущая версия: **1.3.6**.
 
 ## Структура и где находятся файлы
 
@@ -68,7 +68,7 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
 публикуются в GitHub Releases (см. `docs/GITHUB_RELEASE.md`). Репозиторий
 опубликован: <https://github.com/wellpopoff/ChatHub>, remote `origin`, ветка
 `main`; сайт проекта — <https://wellpopoff.github.io/ChatHub/>. Последний
-релиз — `v1.3.5` (Linux, Windows и macOS 1.3.5).
+релиз — `v1.3.6` (Linux 1.3.6; Windows/macOS 1.3.5 в `v1.3.5`).
 
 ## Важные архитектурные решения
 
@@ -194,6 +194,7 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
   установки; при отсутствии предупреждает, но не блокирует. Пункт Chromium
   на macOS скрыт. Собраны `.app`, `Chat Hub Setup.app` и DMG 1.3.1; проверены
   кодеки (`.app`, DMG, portable), подпись, `--check`, портативная установка.
+- **Версия 1.3.6: исправление зависаний** — 20.12.2026. `VERSION` 1.3.6. Исправлено: автоперезагрузка вкладки после падения renderer-процесса QtWebEngine (до 3 падений за 5 минут), подавление шума `preloaded using link preload`, подсказка про интернет только при сетевой ошибке, проверка автозагрузки Windows. Linux-пакеты 1.3.6 собраны, Release v1.3.6 с Linux asset’ами опубликован.
 - **Версия 1.3.5: автозагрузка** — 16.12.2026. `VERSION` 1.3.5; добавлен `src/autostart.py` (Linux `.desktop` в `~/.config/autostart`, Windows `HKCU\...\Run`, macOS `LaunchAgent`), галочка «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, удаление записей при удалении приложения, тесты `tests/test_autostart.py`; пакет/установщики включают `autostart.py`. Linux-пакеты 1.3.5 собраны; Windows 1.3.5 пересобран как офлайн: `chathub-1.3.5-windows-installer.exe` (имя с версией, как у Linux) и `chathub-1.3.5-windows.zip` со встроенным `runtime.zip` (Python 3.12 + PyQt6/QtWebEngine 6.7.2 + кодеки), без скачиваний при установке; `updater.py` выбирает версионированное имя с fallback на `ChatHubSetup.exe`; проверены офлайн-установка, кодеки, автообновление и тесты, артефакты добавлены в Release v1.3.5. macOS 1.3.5 собрана 17.12.2026 на macOS 27.3 / arm64 с `updater`/`autostart` (LaunchAgent), кодеками H.264/AAC и режимами интеграция/portable; DMG `chathub-1.3.5-macos-arm64.dmg` (SHA-256 `50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4`) проверен (подпись, `--check`, портативная установка, `--codec-check`) и добавлен в Release v1.3.5; исправлено чтение версии в macOS-бандле
   (`updater.read_version` смотрит `Contents/Resources/VERSION`, иначе
   приложение считало версию `unknown` и предлагало обновиться на 1.3.5);
