@@ -204,6 +204,14 @@ installers\windows\build_windows_installer.bat
     `python312._pth`;
   - `ChatHub.exe` собирается `csc.exe`; при его отсутствии ярлык запускает
     `runtime\pythonw.exe` с `app.py`.
+  - `validate_target()` требует абсолютный путь, отклоняет корень диска,
+    домашний и системный каталоги Windows, а непустую папку принимает только
+    как установку Chat Hub (или папку с его данными `UserData`/`config`/логами).
+  - `check_runtime()` учитывает маркер кодеков `.chathub-codecs`; runtime без
+    патча переустанавливается из встроенного `runtime.zip` (офлайн).
+  - проверка запущенных процессов и удаление ярлыков сравнивают пути с
+    учётом разделителя каталога (`target + "\"`), чтобы не задевать соседние
+    папки вроде `ChatHub-old`.
 - `installer_gui.py` — QWizard на PyQt6. Порядок страниц:
   «Приветствие → Каталог → Проверка системы → Режим/ярлыки/профиль →
   Установка → Готово». Каталог выбран до проверки, чтобы проверять и
@@ -219,8 +227,12 @@ installers\windows\build_windows_installer.bat
 - `uninstall_windows.ps1` (UTF-8 с BOM — иначе PowerShell 5.1 ломает
   кириллицу) закрывает процессы из своего каталога, удаляет ярлыки и
   запись реестра. Без `-RemoveData` сохраняет `UserData`/`config`/журнал;
-  с `-RemoveData` удаляет всё. `uninstall_windows.bat --remove-data` —
-  обёртка для пользователя.
+  с `-RemoveData` удаляет всё. Скрипт отказывается работать с корнем диска,
+  домашним/системным каталогом и папкой без признаков установки Chat Hub.
+  `uninstall_windows.bat --remove-data` — обёртка для пользователя.
+- Автообновление Windows: helper `apply_update.bat` остаётся ASCII, а пути
+  (установщик, каталог, журнал, `start_windows.bat`) передаются через
+  переменные окружения — это работает и при кириллице в пути пользователя.
 - CLI: `--check`, `--auto`, `--dir`, `--install-deps`, `--portable`,
   `--no-desktop`, `--no-start-menu`, `--no-run`, `--profile`, `--services`.
 

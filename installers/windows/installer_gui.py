@@ -71,6 +71,7 @@ STATUS_TEXT = {
 
 class CheckWorker(QThread):
     result = pyqtSignal(object)
+    error = pyqtSignal(str)
 
     def __init__(self, target: Path, parent=None):
         super().__init__(parent)
@@ -79,8 +80,8 @@ class CheckWorker(QThread):
     def run(self) -> None:  # noqa: D401
         try:
             self.result.emit(core.run_checks(self.target))
-        except Exception:  # noqa: BLE001
-            self.result.emit([])
+        except Exception as exc:  # noqa: BLE001
+            self.error.emit(str(exc))
 
 
 class DepsWorker(QThread):
@@ -242,16 +243,21 @@ class LocationPage(QWizardPage):
         self._refresh_info()
 
     def _browse(self) -> None:
+        start = str(self._target()) if self.path_edit.text().strip() else str(core.DEFAULT_TARGET)
         directory = QFileDialog.getExistingDirectory(
-            self, "Каталог установки", self.path_edit.text()
+            self, "Каталог установки", start
         )
         if directory:
             self.path_edit.setText(directory)
 
     def _target(self) -> Path:
-        return Path(self.path_edit.text().strip()).expanduser()
+        text = self.path_edit.text().strip()
+        return Path(text).expanduser() if text else Path()
 
     def _refresh_info(self) -> None:
+        if not self.path_edit.text().strip():
+            self.info.setText("Укажите каталог установки.")
+            return
         target = self._target()
         if (target / "VERSION").exists():
             self.info.setText(
@@ -262,10 +268,10 @@ class LocationPage(QWizardPage):
             self.info.setText("Новая установка.")
 
     def validatePage(self) -> bool:  # noqa: N802
-        target = self._target()
-        if not str(target):
+        if not self.path_edit.text().strip():
             QMessageBox.warning(self, "Каталог", "Укажите каталог установки.")
             return False
+        target = self._target()
         if core.chathub_running(target):
             QMessageBox.warning(
                 self, "Chat Hub запущен",
@@ -364,6 +370,7 @@ class CheckPage(QWizardPage):
         self.hint.setText("Проверка…")
         self._worker = CheckWorker(target, self)
         self._worker.result.connect(self._show_deps)
+        self._worker.error.connect(self._show_check_error)
         self._worker.finished.connect(
             lambda: self.recheck_button.setEnabled(True)
         )
@@ -410,6 +417,14 @@ class CheckPage(QWizardPage):
         self.deps_button.setEnabled(
             bool(runtime and runtime.status != "ok")
         )
+
+    def _show_check_error(self, message: str) -> None:
+        self._deps = []
+        self.table.setRowCount(0)
+        self.hint.setText(
+            "Не удалось выполнить проверку системы: " + message
+        )
+        self.deps_button.setEnabled(False)
 
     def install_deps(self) -> None:
         if self._deps_worker is not None and self._deps_worker.isRunning():

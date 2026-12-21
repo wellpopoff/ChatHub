@@ -425,7 +425,49 @@ def check_admin(target: Path) -> Dependency:
                       "не требуются" if not is_admin() else "есть")
 
 
+def _check_target_path(target: Path) -> tuple[bool, str]:
+    target = Path(target).expanduser()
+    if not target.is_absolute():
+        return False, "Укажите абсолютный путь."
+    if target.parent == target:
+        return False, "Нельзя устанавливать приложение в корень диска."
+
+    def _norm(path: Path) -> str:
+        return os.path.normcase(os.path.normpath(os.path.abspath(str(path))))
+
+    if _norm(target) == _norm(Path.home()):
+        return False, "Выберите отдельную папку, а не домашний каталог целиком."
+    system_root = Path(os.environ.get("SystemRoot", r"C:\Windows"))
+    if _norm(target) == _norm(system_root):
+        return False, "Нельзя устанавливать приложение в системный каталог Windows."
+
+    if target.exists() and not target.is_dir():
+        return False, f"{target} существует и не является каталогом."
+    if target.exists():
+        if not (target / "VERSION").exists() and not (target / "app.py").exists():
+            try:
+                entries = {entry.name for entry in target.iterdir()}
+            except OSError as exc:
+                return False, f"Нет доступа к {target}: {exc}"
+            allowed_data = {
+                "UserData", "config", "chathub.log", "chathub.log.1", ".portable",
+                "runtime", "__pycache__",
+            }
+            if entries and not entries.issubset(allowed_data):
+                return False, (
+                    "Каталог не пуст и не похож на установленный Chat Hub. "
+                    "Выберите другой каталог."
+                )
+    return True, ""
+
+
 def check_target(target: Path) -> Dependency:
+    target = Path(target).expanduser()
+    ok, message = _check_target_path(target)
+    if not ok:
+        return Dependency("target", "Запись в каталог установки", True,
+                          "missing", message,
+                          hint="Выберите другой каталог.")
     try:
         target.mkdir(parents=True, exist_ok=True)
         probe = target / ".chathub-write-test"
@@ -461,10 +503,25 @@ def runtime_ready(target: Path) -> bool:
 
 
 def check_runtime(target: Path) -> Dependency:
+    bundle = runtime_bundle_path()
     if runtime_ready(target):
-        return Dependency("runtime", "Python 3.12 + PyQt6/QtWebEngine", True,
-                          "ok", "портативное окружение готово")
-    if runtime_bundle_path() is not None:
+        if codec_patch_applied(target):
+            return Dependency("runtime", "Python 3.12 + PyQt6/QtWebEngine",
+                              True, "ok", "портативное окружение готово")
+        if bundle is not None:
+            return Dependency(
+                "runtime", "Python 3.12 + PyQt6/QtWebEngine + кодеки", True,
+                "missing",
+                "runtime без патча кодеков — будет переустановлен из установщика (офлайн)",
+                hint="Зависимости и кодеки распакуются из установщика, "
+                     "интернет не нужен.",
+            )
+        return Dependency(
+            "runtime", "Python 3.12 + PyQt6/QtWebEngine + кодеки", True,
+            "missing", "runtime без патча кодеков H.264/AAC",
+            hint="Патч кодеков будет применён из архива кодеков.",
+        )
+    if bundle is not None:
         return Dependency(
             "runtime", "Python 3.12 + PyQt6/QtWebEngine + кодеки", True,
             "missing", "будет установлено из установщика (офлайн)",
@@ -483,7 +540,7 @@ def chathub_running(target: Path) -> bool:
     env = os.environ.copy()
     env["CHATHUB_TARGET"] = str(target)
     script = (
-        "$t = $env:CHATHUB_TARGET; "
+        "$t = ([IO.Path]::GetFullPath($env:CHATHUB_TARGET)).TrimEnd('\\') + '\\'; "
         "$p = Get-CimInstance Win32_Process "
         "-Filter \"Name='ChatHub.exe' or Name='pythonw.exe'\" "
         "-ErrorAction SilentlyContinue; "
@@ -706,12 +763,18 @@ def install_dependencies(target: Path, log, progress=None) -> None:
     """Ставит готовый runtime из установщика или скачивает его (fallback)."""
     target = Path(target)
     runtime = target / "runtime"
+    bundle = runtime_bundle_path()
     if runtime_ready(target):
-        log("Портативное окружение уже установлено.")
+        if codec_patch_applied(target):
+            log("Портативное окружение уже установлено.")
+            return
+        if bundle is not None:
+            log("Runtime без патча кодеков — переустановка из встроенного архива…")
+            _extract_bundled_runtime(target, runtime, bundle, log, progress)
+            return
         apply_codec_patch(target, log)
         return
 
-    bundle = runtime_bundle_path()
     if bundle is not None:
         _extract_bundled_runtime(target, runtime, bundle, log, progress)
         return
@@ -989,8 +1052,12 @@ foreach ($dir in @(
     $path = Join-Path $dir 'Chat Hub.lnk'
     if (-not (Test-Path $path)) { continue }
     $lnk = $shell.CreateShortcut($path)
-    if ($lnk.WorkingDirectory -eq $target -or
-        $lnk.TargetPath.StartsWith($target,
+    $targetRoot = $target.TrimEnd('\')
+    $prefix = $targetRoot + '\'
+    $workingDir = ([string]$lnk.WorkingDirectory).TrimEnd('\')
+    $shortcutTarget = [string]$lnk.TargetPath
+    if ($workingDir -ieq $targetRoot -or
+        $shortcutTarget.StartsWith($prefix,
             [StringComparison]::OrdinalIgnoreCase)) {
         Remove-Item -LiteralPath $path -Force
     }
@@ -1076,9 +1143,10 @@ def _sanitize_profile_name(name: str) -> str:
 
 
 def validate_target(target: Path) -> tuple[bool, str]:
-    target = Path(target)
-    if target.exists() and not target.is_dir():
-        return False, f"{target} существует и не является каталогом."
+    target = Path(target).expanduser()
+    ok, message = _check_target_path(target)
+    if not ok:
+        return False, message
     try:
         target.mkdir(parents=True, exist_ok=True)
         probe = target / ".chathub-write-test"
@@ -1314,6 +1382,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     target = Path(args.dir).expanduser()
+    if args.auto:
+        ok, message = validate_target(target)
+        if not ok:
+            print(f"ОШИБКА: {message}")
+            return 1
     deps = run_checks(target)
     if args.check:
         return _print_check(deps, target)

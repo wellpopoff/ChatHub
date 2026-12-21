@@ -269,7 +269,13 @@ def _install_exception_hook():
             ).rstrip())
         except Exception:
             pass
-        if sys.stderr.isatty() or not LOG_PATH:
+        stderr = None
+        try:
+            stderr = sys.stderr
+            interactive = stderr is not None and stderr.isatty()
+        except Exception:
+            interactive = False
+        if interactive or (stderr is not None and not LOG_PATH):
             previous_hook(exc_type, exc_value, exc_tb)
 
     sys.excepthook = hook
@@ -2204,21 +2210,27 @@ class ChatHubApp(QMainWindow):
     def _launch_update_helper_windows(self, asset_path: Path, temp_dir: Path) -> bool:
         app_dir = os.path.abspath(self.app_dir)
         portable = os.path.exists(os.path.join(app_dir, ".portable"))
-        cmd = [str(asset_path), "--auto", "--dir", app_dir, "--no-run"]
-        if portable:
-            cmd.append("--portable")
-        cmd_line = subprocess.list2cmdline(cmd)
         log = os.path.join(app_dir, "update.log")
         run_bat = os.path.join(app_dir, "start_windows.bat")
         script = temp_dir / "apply_update.bat"
+        # Сам bat-файл должен оставаться ASCII: cmd.exe читает его в OEM-кодировке
+        # и ломает кириллицу в путях. Пути передаём через переменные окружения
+        # (они в Windows хранятся в Unicode).
+        portable_arg = " --portable" if portable else ""
         script.write_text(
             "@echo off\r\n"
             f'powershell -NoProfile -Command "Wait-Process -Id {os.getpid()} '
             '-Timeout 60 -ErrorAction SilentlyContinue" >nul 2>&1\r\n'
-            f'{cmd_line} >> "{log}" 2>&1\r\n'
-            f'start "" "{run_bat}"\r\n',
-            encoding="utf-8",
+            '"%CHATHUB_UPDATE_ASSET%" --auto --dir "%CHATHUB_UPDATE_DIR%" '
+            f'--no-run{portable_arg} >> "%CHATHUB_UPDATE_LOG%" 2>&1\r\n'
+            'start "" "%CHATHUB_UPDATE_RUN%"\r\n',
+            encoding="ascii",
         )
+        env = os.environ.copy()
+        env["CHATHUB_UPDATE_ASSET"] = str(asset_path)
+        env["CHATHUB_UPDATE_DIR"] = app_dir
+        env["CHATHUB_UPDATE_LOG"] = log
+        env["CHATHUB_UPDATE_RUN"] = run_bat
         creationflags = 0
         for flag in ("DETACHED_PROCESS", "CREATE_NEW_PROCESS_GROUP"):
             creationflags |= getattr(subprocess, flag, 0)
@@ -2226,6 +2238,7 @@ class ChatHubApp(QMainWindow):
             ["cmd", "/c", str(script)],
             creationflags=creationflags,
             close_fds=True,
+            env=env,
         )
         return True
 
@@ -2243,24 +2256,48 @@ class ChatHubApp(QMainWindow):
         script = temp_dir / "apply_update.sh"
         script.write_text(
             "#!/bin/bash\n"
+            'LOG="$HOME/Library/Logs/ChatHub/update.log"\n'
+            'mkdir -p "$HOME/Library/Logs/ChatHub" 2>/dev/null || true\n'
+            '( : >> "$LOG" ) 2>/dev/null || LOG=/dev/null\n'
+            'echo "=== Chat Hub update $(date) ===" >> "$LOG"\n'
             f"while kill -0 {os.getpid()} 2>/dev/null; do sleep 1; done\n"
-            "MNT=$(mktemp -d /tmp/chathub-update-mnt.XXXXXX)\n"
-            f"hdiutil attach -nobrowse -readonly -mountpoint \"$MNT\" "
-            f"{shlex.quote(str(asset_path))} >/dev/null\n"
-            f'DEST={shlex.quote(bundle)}\n'
-            'SRC="$MNT/Chat Hub.app"\n'
-            'if [ -d "$SRC" ]; then\n'
-            '  OLD="$DEST.old.$$"\n'
-            '  mv "$DEST" "$OLD" || exit 1\n'
-            '  if ditto "$SRC" "$DEST"; then\n'
-            '    xattr -cr "$DEST" >/dev/null 2>&1\n'
-            '    rm -rf "$OLD"\n'
-            '    open "$DEST"\n'
-            '  else\n'
-            '    rm -rf "$DEST"; mv "$OLD" "$DEST"; open "$DEST"\n'
-            '  fi\n'
+            f"DEST={shlex.quote(bundle)}\n"
+            f"ASSET={shlex.quote(str(asset_path))}\n"
+            'MNT=$(mktemp -d /tmp/chathub-update-mnt.XXXXXX) || { '
+            'echo "mktemp failed" >> "$LOG"; open "$DEST"; exit 1; }\n'
+            'cleanup() { hdiutil detach "$MNT" >/dev/null 2>&1 || true; '
+            'rmdir "$MNT" >/dev/null 2>&1 || true; }\n'
+            'trap cleanup EXIT\n'
+            'if ! hdiutil attach -nobrowse -readonly -mountpoint "$MNT" '
+            '"$ASSET" >> "$LOG" 2>&1; then\n'
+            '  echo "hdiutil attach failed" >> "$LOG"\n'
+            '  open "$DEST"\n'
+            '  exit 1\n'
             'fi\n'
-            'hdiutil detach "$MNT" >/dev/null 2>&1\n',
+            'SRC="$MNT/Chat Hub.app"\n'
+            'if [ ! -d "$SRC" ]; then\n'
+            '  echo "Chat Hub.app not found in DMG" >> "$LOG"\n'
+            '  open "$DEST"\n'
+            '  exit 1\n'
+            'fi\n'
+            'OLD="$DEST.old.$$"\n'
+            'if ! mv "$DEST" "$OLD"; then\n'
+            '  echo "mv to backup failed" >> "$LOG"\n'
+            '  open "$DEST"\n'
+            '  exit 1\n'
+            'fi\n'
+            'if ditto "$SRC" "$DEST" >> "$LOG" 2>&1; then\n'
+            '  xattr -cr "$DEST" >/dev/null 2>&1 || true\n'
+            '  rm -rf "$OLD"\n'
+            '  echo "update applied" >> "$LOG"\n'
+            '  open "$DEST"\n'
+            'else\n'
+            '  echo "ditto failed, restoring old bundle" >> "$LOG"\n'
+            '  rm -rf "$DEST"\n'
+            '  mv "$OLD" "$DEST"\n'
+            '  open "$DEST"\n'
+            '  exit 1\n'
+            'fi\n',
             encoding="utf-8",
         )
         script.chmod(0o700)
@@ -3370,9 +3407,10 @@ class ChatHubApp(QMainWindow):
 
         url = "https://telemost.yandex.ru/" if messenger == "yandex" else "https://web.max.ru/"
         
+        view = CustomWebView()
         page = CustomWebPage(
             self.loaded_profiles[profile_name],
-            self,
+            view,
             on_custom_notify=lambda payload, tid=tab_id: self.on_web_custom_event(payload, tid)
         )
         page.featurePermissionRequested.connect(self.on_permission_requested)
@@ -3391,7 +3429,6 @@ class ChatHubApp(QMainWindow):
         if hasattr(native_ui, "choose_desktop_media"):
             page.desktopMediaRequested.connect(self.on_desktop_media_request)
 
-        view = CustomWebView()
         view.setPage(page)
         view.load(QUrl(url))
         
@@ -3537,14 +3574,29 @@ class ChatHubApp(QMainWindow):
             if reply == QMessageBox.StandardButton.Yes:
                 for msg in ["yandex", "max"]:
                     tid = f"{msg}_{item}"
+                    self._renderer_crash_times.pop(tid, None)
                     if tid in self.views:
                         view = self.views.pop(tid)
+                        try:
+                            page = view.page()
+                        except Exception:
+                            page = None
                         try:
                             view.stop()
                         except Exception:
                             pass
+                        for popup in list(getattr(view, "_popup_views", [])):
+                            try:
+                                popup.deleteLater()
+                            except Exception:
+                                pass
                         self.stacked_widget.removeWidget(view)
                         view.deleteLater()
+                        if page is not None:
+                            try:
+                                page.deleteLater()
+                            except Exception:
+                                pass
                         if self.current_tab_id == tid:
                             self.current_tab_id = None
                     if tid in self.tab_unread_counts:
