@@ -3978,6 +3978,28 @@ class ChatHubApp(QMainWindow):
             return
         QDesktopServices.openUrl(QUrl.fromLocalFile(path))
 
+    def open_user_folder(self):
+        """Открывает папку с данными пользователя (UserData) в файловом менеджере."""
+        path = getattr(self, "base_data_path", None)
+        if not path:
+            QMessageBox.information(
+                self, "Папка пользователя",
+                "Папка с данными профилей ещё не определена."
+            )
+            return
+        try:
+            os.makedirs(path, exist_ok=True)
+        except OSError:
+            pass
+        if not os.path.isdir(path):
+            QMessageBox.warning(
+                self, "Папка пользователя",
+                f"Не удалось открыть папку с данными профилей:\n{path}"
+            )
+            return
+        log_line(f"Open user folder: {path}")
+        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+
     # --- Обновление встроенного Chromium ---------------------------------
     def _chromium_update_windows_note(self):
         QMessageBox.information(

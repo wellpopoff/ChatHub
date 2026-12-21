@@ -996,6 +996,18 @@ def build_native_ui(window):
     window.action_open_log.triggered.connect(lambda *_: window.open_log_file())
     system_menu.addAction(window.action_open_log)
 
+    window.action_open_user_folder = QAction(
+        _icon("folder-open", "document-open-folder", "document-open"),
+        "Открыть папку пользователя", window
+    )
+    window.action_open_user_folder.setToolTip(
+        "Открыть папку с данными профилей (UserData) в файловом менеджере"
+    )
+    window.action_open_user_folder.triggered.connect(
+        lambda *_: window.open_user_folder()
+    )
+    system_menu.addAction(window.action_open_user_folder)
+
     system_menu.addSeparator()
     window.action_autostart = QAction(
         _icon("system-run", "preferences-system"), "Запуск вместе с системой", window
