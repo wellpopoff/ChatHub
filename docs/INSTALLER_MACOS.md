@@ -30,17 +30,17 @@ installers/macos/
 Для полного паритета с Linux нужен именно мастер, а не только drag-and-drop
 DMG.
 
-**Статус 1.3.6:** мастер пересобран 21.12.2026 с `VERSION` 1.3.6, стеком
+**Статус 1.3.7:** мастер пересобран 21.12.2026 с `VERSION` 1.3.7, стеком
 Qt 6.7.2 с кодек-патчем H.264/AAC и проверкой кодеков. `installers/macos/installer_macos.py`
 (ядро и CLI), `installers/macos/installer_gui.py` (QWizard на PyQt6),
 `installers/macos/setup.spec`. `build_macos.command` собирает
 `dist/Chat Hub Setup.app`, встраивает `Chat Hub.app` в
 `Contents/Resources/payload.zip` и кладёт оба приложения в DMG (SHA-256 DMG
-`8f7fadf37841bc111b0eb2eb0a99f1474d574d0b7af2942ca3507d845e144347`).
+`1877791311e32f782f5e6d6a5237c8e6bafdc16a96347318480dd6d24beb2621`).
 Проверено на macOS 27.3 / Apple Silicon: `--check`, кодеки, портативная
 установка/переустановка/удаление (включая read-only `Versions`), подпись,
 авто-закрытие запущенного Chat Hub; ручные проверки TCC и звонков — по
-чек-листу. Статус и SHA-256 сборки 1.3.5 — в истории ниже.
+чек-листу. Статус и SHA-256 сборки 1.3.6 — в истории ниже.
 
 ## 2. Режимы установки
 
@@ -155,9 +155,9 @@ Qt 6.7.2 с кодек-патчем H.264/AAC и проверкой кодеко
 3. Подписать установщик/DMG тем же сертификатом.
 4. Notarization:
    ```bash
-   xcrun notarytool submit "dist/chathub-1.3.6-macos-arm64.dmg" \
+   xcrun notarytool submit "dist/chathub-1.3.7-macos-arm64.dmg" \
      --apple-id ... --team-id ... --password ... --wait
-   xcrun stapler staple "dist/chathub-1.3.6-macos-arm64.dmg"
+   xcrun stapler staple "dist/chathub-1.3.7-macos-arm64.dmg"
    xcrun stapler staple "dist/Chat Hub.app"
    ```
 5. Проверить:
@@ -203,6 +203,7 @@ Screen Recording** → включить Chat Hub → перезапустить.
 - [x] 1.3.1: обновление при запущенном Chat Hub (`--auto`) — установщик сам закрывает процесс (`Chat Hub закрыт`) и продолжает установку; GUI-мастер вручную — по чек-листу.
 - [x] 1.3.5: `Chat Hub --codec-check` и `Chat Hub Setup --check` (версия 1.3.5), подпись, портативная установка `--auto --portable` с профилем `Main`, 21 юнит-тест; DMG смонтирован и проверен.
 - [x] 1.3.6: `Chat Hub --codec-check` и `Chat Hub Setup --check` (версия 1.3.6), подпись, портативная установка/переустановка/удаление с read-only `Versions`, 32 юнит-теста; DMG смонтирован и проверен, SHA-256 `8f7fadf37841bc111b0eb2eb0a99f1474d574d0b7af2942ca3507d845e144347`.
+- [x] 1.3.7: `Chat Hub --codec-check` и `Chat Hub Setup --check` (версия 1.3.7), подпись, DMG смонтирован и проверен, SHA-256 `1877791311e32f782f5e6d6a5237c8e6bafdc16a96347318480dd6d24beb2621`; `updater.py --check` для 1.3.6 находит 1.3.7 и верный SHA-256.
 
 Требуют ручной проверки на целевой машине:
 

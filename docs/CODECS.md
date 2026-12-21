@@ -99,7 +99,11 @@ CODECS {"h264_aac":"probably","h264":"probably","hevc":"probably","vp9_opus":"pr
   тем же патчем: `chathub-1.3.6-macos-arm64.dmg` (SHA-256
   `8f7fadf37841bc111b0eb2eb0a99f1474d574d0b7af2942ca3507d845e144347`),
   `--codec-check` → все `probably` (код 0), DMG и legacy-алиас
-  опубликованы в Release v1.3.6.
+  опубликованы в Release v1.3.6. Пакет macOS 1.3.7 собран 21.12.2026 с тем
+  же патчем: `chathub-1.3.7-macos-arm64.dmg` (SHA-256
+  `1877791311e32f782f5e6d6a5237c8e6bafdc16a96347318480dd6d24beb2621`),
+  `--codec-check` → все `probably` (код 0), DMG и legacy-алиас
+  опубликованы в Release v1.3.7.
 
 Установщик `Chat Hub Setup.app` проверяет кодеки автоматически: запускает
 `Chat Hub.app/Contents/MacOS/Chat Hub --codec-check` (в т.ч. после установки)

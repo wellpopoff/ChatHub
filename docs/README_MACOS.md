@@ -1,6 +1,6 @@
 # Chat Hub для macOS
 
-Версия: **1.3.6**. Требуется macOS 12+ и Apple Silicon (arm64).
+Версия: **1.3.7**. Требуется macOS 12+ и Apple Silicon (arm64).
 
 ## Режимы установки
 
@@ -30,7 +30,7 @@
 
 ## Установка
 
-1. Откройте `chathub-1.3.6-macos-arm64.dmg`.
+1. Откройте `chathub-1.3.7-macos-arm64.dmg`.
 2. Перетащите **Chat Hub** в папку **Applications** — или запустите
    **Chat Hub Setup**, чтобы выбрать режим (интеграция/портативный) и
    создать первый профиль.
@@ -87,7 +87,7 @@ Screen Recording** → включите **Chat Hub** → перезапусти�
 
 ## Кодеки видео
 
-В сборку 1.3.6 встроен QtWebEngine 6.7.2 с патчем кодеков H.264/AAC
+В сборку 1.3.7 встроен QtWebEngine 6.7.2 с патчем кодеков H.264/AAC
 (`installers/macos/codecs/qt672-macos-codecs.tar.xz`), поэтому видео MP4
 в MAX/Телемосте воспроизводится. Официальные колёса PyQt6-WebEngine таких
 кодеков не содержат.

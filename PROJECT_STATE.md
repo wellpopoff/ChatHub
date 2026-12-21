@@ -35,9 +35,10 @@
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
   Releases.
-- В Release `v1.3.7` (Latest, 21.12.2026) опубликованы Linux-артефакты 1.3.7:
-  `chathub-1.3.7-linux-installer.run`, `.sha256`, `chathub-1.3.7-linux-ffmpeg.tar.gz`.
-  Windows- и macOS-сборки 1.3.7 нужно пересобрать на целевых ОС.
+- В Release `v1.3.7` (Latest, 21.12.2026) опубликованы Linux- и macOS-артефакты 1.3.7:
+  `chathub-1.3.7-linux-installer.run`, `.sha256`, `chathub-1.3.7-linux-ffmpeg.tar.gz`,
+  `chathub-1.3.7-macos-arm64.dmg`, `.sha256`, legacy-алиас `ChatHub-macOS-arm64.dmg`
+  и `.sha256`. Windows-сборку 1.3.7 нужно пересобрать на Windows.
 - В Release `v1.3.6` (20.12.2026; Windows- и macOS-сборки добавлены
   21.12.2026) опубликованы артефакты 1.3.6 для Linux, Windows и macOS
   (`chathub-1.3.6-linux-installer.run`, `chathub-1.3.6-linux-ffmpeg.tar.gz`,
@@ -78,11 +79,12 @@
 
 ## macOS
 
-- Статус: **macOS 1.3.6 собрана и опубликована 21.12.2026** в Release
-  `v1.3.6`: `chathub-1.3.6-macos-arm64.dmg` (~338 МБ, SHA-256
-  `8f7fadf37841bc111b0eb2eb0a99f1474d574d0b7af2942ca3507d845e144347`) и
-  legacy-алиас `ChatHub-macOS-arm64.dmg` для апдейтеров <= 1.3.5.
-- Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/chathub-1.3.6-macos-arm64.dmg`.
+- Статус: **macOS 1.3.7 собрана и опубликована 21.12.2026** в Release
+  `v1.3.7`: `chathub-1.3.7-macos-arm64.dmg` (~339 МБ, SHA-256
+  `1877791311e32f782f5e6d6a5237c8e6bafdc16a96347318480dd6d24beb2621`) и
+  legacy-алиас `ChatHub-macOS-arm64.dmg` для апдейтеров <= 1.3.5. Версия
+  1.3.6 (SHA-256 `8f7fadf3…e144347`) остаётся в Release `v1.3.6`.
+- Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/chathub-1.3.7-macos-arm64.dmg`.
 - Спецификации PyInstaller: `installers/macos/chathub.spec` (приложение) и `setup.spec` (мастер).
 - Qt-мастер: `installer_macos.py` (ядро/CLI), `installer_gui.py` (QWizard), режимы «интеграция»/«portable», встроенный `GUIDE.md`; payload — `Contents/Resources/payload.zip`.
 - Инструкции: `docs/BUILD_MACOS.md`, `docs/INSTALLER_MACOS.md`; для пользователя — `docs/README_MACOS.md`.
@@ -94,6 +96,16 @@
 - При старте приложение проверяет `CGPreflightScreenCaptureAccess()` и
   запрашивает доступ к записи экрана; в диалоге выбора источника при пустом
   списке есть кнопка «Открыть настройки».
+- **1.3.7 собрана 21.12.2026 на macOS 27.3 / arm64** во внешнем venv:
+  `Chat Hub.app`, `Chat Hub Setup.app`, `chathub-1.3.7-macos-arm64.dmg`
+  (355 936 921 байт, SHA-256
+  `1877791311e32f782f5e6d6a5237c8e6bafdc16a96347318480dd6d24beb2621`),
+  подпись «ChatHub Local Signing» валидна, `--codec-check` → все `probably`
+  (код 0), `Chat Hub Setup --check` → 0, GUIDE/README 1.3.7. Сборка
+  опубликована в Release `v1.3.7` (включая legacy-алиас). Причина отчёта
+  пользователя об ошибке проверки обновлений: Latest Release `v1.3.7` сначала
+  содержал только Linux-ассеты; после публикации macOS DMG `updater.py --check`
+  для 1.3.6 видит 1.3.7 и верный SHA-256.
 - **1.3.6 собрана 21.12.2026 на macOS 27.3 / arm64** во внешнем venv
   (`CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv"`):
   `Chat Hub.app`, `Chat Hub Setup.app`, DMG; подпись «ChatHub Local Signing»
@@ -187,11 +199,11 @@
 ## Открытые задачи
 
 1. **Ubuntu KDE, демонстрация экрана: «нет источников»**. Установщик ставит `xdg-desktop-portal-kde`/`pipewire`; проверить после перезахода в сеанс и сравнить Wayland/X11. Состояние портала попадает в `portal.txt`.
-2. **macOS 1.3.6 опубликована** в Release `v1.3.6` (DMG + legacy-алиас,
-   SHA-256 совпадает). Осталось ручное тестирование на чистой ОС: установка
-   из DMG/мастера в `/Applications` и portable, TCC (микрофон/камера/экран),
-   звонок MAX, демонстрация экрана, автообновление 1.3.5 → 1.3.6 через UI и
-   воспроизведение реального MP4 H.264/AAC.
+2. **macOS 1.3.7 опубликована** в Release `v1.3.7` (DMG + legacy-алиас,
+   SHA-256 совпадает; 1.3.6 — в `v1.3.6`). Осталось ручное тестирование на
+   чистой ОС: установка из DMG/мастера в `/Applications` и portable, TCC
+   (микрофон/камера/экран), звонок MAX, демонстрация экрана, автообновление
+   1.3.6 → 1.3.7 через UI и воспроизведение реального MP4 H.264/AAC.
 3. **Проверить Windows-установщик на чистой VM без Python** и подписать
    артефакты (Authenticode); на macOS — подпись/notarization при наличии
    Developer ID. Сейчас macOS подписана локальным сертификатом, без

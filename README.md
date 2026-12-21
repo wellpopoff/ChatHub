@@ -99,14 +99,14 @@
 | `chathub-1.3.7-linux-installer.run` | Linux | `chmod +x` и запустить; мастер установит зависимости и предложит режим |
 | `chathub-1.3.6-windows-installer.exe` | Windows x64 | Запустить мастер: интеграция в систему или portable. Полностью офлайн — Python/PyQt6/кодеки внутри |
 | `chathub-1.3.6-windows.zip` | Windows x64 | Распаковать и запустить `setup_windows.bat` (portable, без скачивания зависимостей) |
-| `chathub-1.3.6-macos-arm64.dmg` | macOS Apple Silicon | Открыть DMG, перетащить **Chat Hub** в Applications или запустить **Chat Hub Setup** (интеграция/portable) |
+| `chathub-1.3.7-macos-arm64.dmg` | macOS Apple Silicon | Открыть DMG, перетащить **Chat Hub** в Applications или запустить **Chat Hub Setup** (интеграция/portable) |
 
 Рядом с файлами публикуются контрольные суммы `.sha256`.
 
-> В релизе `v1.3.7` опубликованы Linux-артефакты 1.3.7. Windows- и
-> macOS-сборки 1.3.7 пересобираются на целевых ОС; в релизе `v1.3.6`
-> доступны сборки 1.3.6 для всех ОС (включая `chathub-1.3.6-macos-arm64.dmg`
-> и legacy-алиас `ChatHub-macOS-arm64.dmg`).
+> В релизе `v1.3.7` опубликованы Linux- и macOS-артефакты 1.3.7. Windows-
+> сборка 1.3.7 пересобирается на Windows; в релизе `v1.3.6` доступны
+> сборки 1.3.6 для всех ОС (включая `chathub-1.3.6-macos-arm64.dmg` и
+> legacy-алиас `ChatHub-macOS-arm64.dmg`).
 
 Windows-установщик и portable ZIP **не требуют интернета при установке**:
 внутри уже лежат Python 3.12 embeddable, PyQt6/QtWebEngine 6.7.2 и патч

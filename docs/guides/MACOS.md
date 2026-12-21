@@ -1,6 +1,6 @@
 # Chat Hub для macOS — руководство по программе
 
-Версия: 1.3.6. Требуется macOS 12+ и Apple Silicon (arm64).
+Версия: 1.3.7. Требуется macOS 12+ и Apple Silicon (arm64).
 
 ## 1. Что такое Chat Hub
 
@@ -22,7 +22,7 @@ Chat Hub открывает официальные веб-версии **Янд�
 
 ### DMG
 
-1. Откройте `chathub-1.3.6-macos-arm64.dmg`.
+1. Откройте `chathub-1.3.7-macos-arm64.dmg`.
 2. Перетащите **Chat Hub** в **Applications**.
 3. Запустите из Launchpad или Applications.
 4. При первом запуске разрешите микрофон, камеру и запись экрана.
