@@ -208,8 +208,8 @@ sudo apt install python3 python3-venv python3-pyside6.qtwidgets python3-pyside6.
 Удобнее всего запустить графический установщик:
 
 ```bash
-chmod +x chathub-1.3.7-linux-installer.run
-./chathub-1.3.7-linux-installer.run
+chmod +x chathub-1.3.8-linux-installer.run
+./chathub-1.3.8-linux-installer.run
 ```
 
 Он проверит систему, при необходимости поставит зависимости через `pkexec`,
@@ -743,7 +743,7 @@ xattr -dr com.apple.quarantine "dist/Chat Hub.app"
 ### Обновление встроенного Chromium (Windows и macOS)
 
 Встроенный Chromium — это часть QtWebEngine. В Windows- и macOS-версиях
-Chat Hub 1.3.7 пункт **«Проверить обновление Chromium…»** в меню «Система»
+Chat Hub 1.3.8 пункт **«Проверить обновление Chromium…»** в меню «Система»
 скрыт: QtWebEngine 6.7.2 зафиксирован с патчем кодеков H.264/AAC, чтобы
 видео MP4 продолжало воспроизводиться. Обновления Chromium выходят только
 вместе с новой версией Chat Hub — установите новый установщик/пакет поверх

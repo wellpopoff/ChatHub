@@ -1,6 +1,6 @@
 # Chat Hub для Linux — руководство по программе
 
-Версия: 1.3.7. Платформа: Linux, KDE Plasma 6 (Wayland или X11).
+Версия: 1.3.8. Платформа: Linux, KDE Plasma 6 (Wayland или X11).
 
 ## 1. Что такое Chat Hub
 
@@ -22,8 +22,8 @@ Chat Hub — не отдельный клиент мессенджеров: со
 ### Графический установщик
 
 ```bash
-chmod +x chathub-1.3.7-linux-installer.run
-./chathub-1.3.7-linux-installer.run
+chmod +x chathub-1.3.8-linux-installer.run
+./chathub-1.3.8-linux-installer.run
 ```
 
 Мастер проверяет Python, PySide6/Qt WebEngine, venv, портал KDE, PipeWire,
@@ -40,8 +40,8 @@ Qt Wayland, pkexec, ставит недостающие пакеты через 
 Портативно из tar-пакета:
 
 ```bash
-tar -xzf chathub-1.3.7-linux.tar.gz
-cd chathub-1.3.7-linux
+tar -xzf chathub-1.3.8-linux.tar.gz
+cd chathub-1.3.8-linux
 bash install_linux.sh --portable
 ```
 
@@ -181,14 +181,14 @@ systemctl --user status xdg-desktop-portal plasma-xdg-desktop-portal-kde
 Обновление:
 
 ```bash
-./chathub-1.3.7-linux-installer.run
+./chathub-1.3.8-linux-installer.run
 ```
 
 или
 
 ```bash
-tar -xzf chathub-1.3.7-linux.tar.gz
-cd chathub-1.3.7-linux
+tar -xzf chathub-1.3.8-linux.tar.gz
+cd chathub-1.3.8-linux
 bash install_linux.sh
 ```
 

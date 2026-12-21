@@ -1,7 +1,7 @@
 # Chat Hub — сборка macOS (Apple Silicon)
 
 Подробная инструкция: как собрать `Chat Hub.app`, `Chat Hub Setup.app` и
-`chathub-1.3.7-macos-arm64.dmg` из исходников. Версия: **1.3.7**.
+`chathub-1.3.8-macos-arm64.dmg` из исходников. Версия: **1.3.8**.
 
 Сборка выполняется **только на Mac с Apple Silicon (arm64)**. На Intel Mac и
 на Linux получить рабочий `.app` этим скриптом нельзя.

@@ -1,6 +1,6 @@
 # ChatHub — состояние проекта для продолжения работы
 
-Дата снимка: 21.12.2026. Версия: **1.3.7**.
+Дата снимка: 21.12.2026. Версия: **1.3.8**.
 
 Инструкция для новой сессии/агента: `AGENTS.md` (читается автоматически).
 
@@ -35,7 +35,10 @@
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
   Releases.
-- В Release `v1.3.7` (Latest, 21.12.2026) опубликованы Linux-, macOS- и Windows-артефакты 1.3.7:
+- В Release `v1.3.8` (Latest, 21.12.2026) опубликованы Linux-артефакты 1.3.8
+  (`chathub-1.3.8-linux-installer.run`, `.sha256`, `chathub-1.3.8-linux-ffmpeg.tar.gz`).
+  Windows/macOS 1.3.8 нужно пересобрать на целевых ОС.
+- В Release `v1.3.7` (21.12.2026) опубликованы Linux-, macOS- и Windows-артефакты 1.3.7:
   `chathub-1.3.7-linux-installer.run`, `.sha256`, `chathub-1.3.7-linux-ffmpeg.tar.gz`,
   `chathub-1.3.7-macos-arm64.dmg`, `.sha256`, legacy-алиас `ChatHub-macOS-arm64.dmg`
   и `.sha256`, `chathub-1.3.7-windows-installer.exe`, `.sha256`, `chathub-1.3.7-windows.zip`
@@ -54,8 +57,9 @@
 
 ## Linux
 
-- Статус: **1.3.7 собрана и опубликована** в Release `v1.3.7` —
-  `chathub-1.3.7-linux-installer.run` и `chathub-1.3.7-linux-ffmpeg.tar.gz`
+- Статус: **1.3.8 собрана и опубликована** в Release `v1.3.8` —
+  `chathub-1.3.8-linux-installer.run` и `chathub-1.3.8-linux-ffmpeg.tar.gz`
+  (SHA-256 установщика `b3c239433b5bc46c7a0d9f68fcde32c36bc7883eba298af3a47fe39c6c2112f4`); 1.3.7 — в Release `v1.3.7`
   (SHA-256 установщика `12e9b8a604cdea5ae290e300c46ac08252674f902eb14a1972d046153c8a93a7`); 1.3.6 — в Release `v1.3.6`
   (SHA-256 установщика `89a1652aec47f9949740114016e84bdb5088af410968b85d065857197cb44e7c`). Предыдущая сборка
   1.3.5 — в Release `v1.3.5`.
@@ -231,6 +235,7 @@
 - **Qt-установщик для Linux** — 1.3.0. `installer_linux.py` (ядро/CLI), `installer_gui.py` (мастер), `installer_bootstrap.sh`, self-extracting `.run`. Мастер проверяет систему, ставит недостающие пакеты через pkexec, даёт выбрать каталог и режим (интеграция/portable), обновляет с сохранением `UserData`, создаёт профиль. CLI: `--check`, `--auto`, `--text`, `--portable`. Встроенное руководство: `docs/guides/LINUX.md` → `GUIDE.md`.
 - **Встроенные руководства** — `docs/guides/{LINUX,WINDOWS,MACOS}.md`; во всех версиях один пункт «Система → Справка» открывает `GUIDE.md`; установщик Linux/Windows/macOS содержит тот же гайд. Старый краткий `HELP_HTML` удалён.
 - **Кодеки видео** — 1.3.1. Linux: ffmpeg вшит в пакет. Windows и macOS: Qt 6.7.2 Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON` (`installers/windows/codecs/qt672-codecs.zip`, `installers/macos/codecs/qt672-macos-codecs.tar.xz`), `--codec-check` возвращает `h264_aac: probably`.
+- **Версия 1.3.8: «Открыть папку пользователя»** — 21.12.2026. В меню «Система» добавлен пункт открытия `UserData` в файловом менеджере (Linux/Windows/macOS), обновлены документация и гайды; Linux-пакеты 1.3.8 собраны и опубликованы в Release v1.3.8.
 - **Версия 1.3.7: Linux, Windows и macOS** — 21.12.2026. Синхронизированы правки `src/app.py` из 1.3.6 (владение страницей/очистка профиля/`sys.excepthook`), Linux-helper удаляет `temp_dir` обновления; документация и гайды обновлены до 1.3.7; Linux-, Windows- и macOS-пакеты 1.3.7 собраны и опубликованы в Release v1.3.7. `updater.py` ищет ближайший более новый релиз с asset для текущей ОС, если в Latest его нет, и возвращает «актуально», если подходящего релиза нет — устранена ошибка «Не удалось проверить обновления» на Windows при Latest без Windows-сборки; добавлены тесты fallback.
 - **Версия 1.3.6: исправление зависаний** — 20.12.2026. Исправлено падение renderer-процесса QtWebEngine (автоперезагрузка вкладки, до 3 падений за 5 минут), подавлен шум `preloaded` в журнале, уточнена подсказка ошибки обновлений, исправлена проверка автозагрузки Windows. `VERSION` 1.3.6; Linux-, Windows- и macOS-пакеты собраны и опубликованы в Release v1.3.6. 21.12.2026 по итогам ревью исправлены: валидация каталога и деинсталлятор Windows, кириллица в путях helper-обновления Windows, удаление страниц/истории падений при удалении профиля, журнал и восстановление в macOS-helper обновления, `sys.excepthook` при `pythonw.exe`, проверка патча кодеков в runtime и ошибка проверки системы в мастере; Windows-сборки 1.3.6 пересобраны и переопубликованы; затем macOS 1.3.6 собрана и опубликована (включая фикс удаления read-only `Versions` в установщике/апдейтере).
 - **Версия 1.3.5: автозагрузка** — 16.12.2026. `src/autostart.py`, пункт «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, упаковка Linux/Windows/macOS, удаление записей при деинсталляции, тесты `tests/test_autostart.py`. `VERSION` 1.3.5; Linux-пакеты 1.3.5 собраны; Release v1.3.5 с Linux asset’ами опубликован.

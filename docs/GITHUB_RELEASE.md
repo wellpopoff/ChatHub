@@ -10,7 +10,11 @@
 - Репозиторий: <https://github.com/wellpopoff/ChatHub> (`origin`, ветка `main`).
 - Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
 - Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v1.3.6`,
-  `v1.3.7` (Latest, 21.12.2026).
+  `v1.3.7`, `v1.3.8` (Latest, 21.12.2026).
+- В Release `v1.3.8` опубликованы Linux-артефакты 1.3.8:
+  `chathub-1.3.8-linux-installer.run` (+ `.sha256`),
+  `chathub-1.3.8-linux-ffmpeg.tar.gz` (+ `.sha256`). Windows- и
+  macOS-сборки 1.3.8 нужно пересобрать на целевых ОС; сборки 1.3.7 — в `v1.3.7`.
 - В Release `v1.3.7` опубликованы Linux-, macOS- и Windows-артефакты 1.3.7:
   `chathub-1.3.7-linux-installer.run` (+ `.sha256`),
   `chathub-1.3.7-linux-ffmpeg.tar.gz` (+ `.sha256`),
@@ -78,6 +82,28 @@ git status --short
 git ls-files -z | xargs -0 du -h | sort -h | tail -20
 git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK: лишнего нет"
 ```
+
+## Создание релиза `v1.3.8`
+
+1. Соберите Linux-пакет и архив ffmpeg:
+
+   ```bash
+   bash installers/linux/build_linux_package.sh
+   tar -czf "dist/chathub-1.3.8-linux-ffmpeg.tar.gz" -C installers/linux ffmpeg
+   (cd dist && for f in *.sha256; do sha256sum -c "$f"; done)
+   ```
+
+2. Опубликуйте релиз с Linux-артефактами:
+
+   ```bash
+   gh release create v1.3.8 \
+     "dist/chathub-1.3.8-linux-installer.run" \
+     "dist/chathub-1.3.8-linux-installer.run.sha256" \
+     "dist/chathub-1.3.8-linux-ffmpeg.tar.gz" \
+     "dist/chathub-1.3.8-linux-ffmpeg.tar.gz.sha256" \
+     --title "Chat Hub 1.3.8" \
+     --notes-file docs/releases/1.3.8.md
+   ```
 
 ## Создание релиза `v1.3.7`
 
@@ -280,6 +306,13 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 - Не включайте GitHub Actions с секретами, если в них нет необходимости;
   в репозитории достаточно базового workflow проверки синтаксиса
   `.github/workflows/ci.yml`.
+
+## SHA-256 артефактов 1.3.8
+
+| Артефакт | SHA-256 |
+|---|---|
+| `chathub-1.3.8-linux-installer.run` | `b3c239433b5bc46c7a0d9f68fcde32c36bc7883eba298af3a47fe39c6c2112f4` |
+| `chathub-1.3.8-linux-ffmpeg.tar.gz` | `b55bef2e8510fa15ad0aa00036bdd510c4c768cb599f473d42b4fdcc913fc5cf` |
 
 ## SHA-256 артефактов 1.3.7
 
