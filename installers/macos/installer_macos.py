@@ -683,7 +683,7 @@ def check_codecs() -> Dependency:
             "warn",
             "H.264/AAC не поддерживаются",
             "Видео MP4 в MAX/Телемосте может не воспроизводиться. "
-            "Используйте сборку Chat Hub 1.3.1 с патчем кодеков Qt 6.7.2.",
+            "Используйте сборку Chat Hub с патчем кодеков Qt 6.7.2 (1.3.1+).",
         )
     return Dependency(
         "codecs",
@@ -855,10 +855,66 @@ def _write_portable_readme(target: Path, version: str, log) -> None:
     log(f"Создан файл: {readme}")
 
 
+def _remove_tree(path: Path, log=None) -> bool:
+    """Удаляет дерево, даже если внутри есть read-only каталоги.
+
+    QtWebEngineCore.framework/Versions после сборки намеренно становится
+    read-only (chmod 555), чтобы Qt не ломал подпись. Обычные rmtree/rm -rf
+    не могут удалить файлы внутри такого каталога, поэтому сначала снимаем
+    запрет на запись у всех каталогов и файлов.
+    """
+    path = Path(path)
+    if path.is_symlink() or path.is_file():
+        try:
+            path.unlink()
+            return True
+        except OSError as exc:
+            if log:
+                log(f"Не удалось удалить {path}: {exc}")
+            return False
+    if not path.exists():
+        return True
+
+    for root, dirs, files in os.walk(path, topdown=True, followlinks=False):
+        try:
+            os.chmod(root, 0o700)
+        except OSError:
+            pass
+        for name in dirs:
+            child = os.path.join(root, name)
+            if os.path.islink(child):
+                continue
+            try:
+                os.chmod(child, 0o700)
+            except OSError:
+                pass
+        for name in files:
+            child = os.path.join(root, name)
+            if os.path.islink(child):
+                continue
+            try:
+                os.chmod(child, 0o600)
+            except OSError:
+                pass
+
+    try:
+        shutil.rmtree(path)
+    except OSError as exc:
+        shutil.rmtree(path, ignore_errors=True)
+        if path.exists():
+            if log:
+                log(f"Не удалось удалить {path}: {exc}")
+            return False
+    return not path.exists()
+
+
 def _replace_app(payload: Path, destination: Path, log) -> None:
     backup = destination.with_name(destination.name + ".old")
-    if backup.exists():
-        shutil.rmtree(backup, ignore_errors=True)
+    if backup.exists() and not _remove_tree(backup, log):
+        raise InstallError(
+            f"Не удалось удалить старую резервную копию {backup}. "
+            "Удалите её вручную и повторите установку."
+        )
     if destination.exists():
         log(f"Замена существующего приложения: {destination}")
         try:
@@ -873,11 +929,24 @@ def _replace_app(payload: Path, destination: Path, log) -> None:
         timeout=1800.0,
     )
     if rc != 0:
-        if not destination.exists() and backup.exists():
-            backup.rename(destination)
+        # Убираем частично скопированный бандл и возвращаем старую версию.
+        if destination.exists() and not _remove_tree(destination, log):
+            log(
+                f"Внимание: не удалось удалить частичную копию {destination}; "
+                f"старая версия сохранена в {backup}."
+            )
+            raise InstallError(f"ditto не смог скопировать приложение: {out.strip()}")
+        if backup.exists():
+            try:
+                backup.rename(destination)
+            except OSError as exc:
+                raise InstallError(
+                    f"ditto не смог скопировать приложение: {out.strip()}. "
+                    f"Старая версия сохранена в {backup}: {exc}"
+                ) from exc
         raise InstallError(f"ditto не смог скопировать приложение: {out.strip()}")
-    if backup.exists():
-        shutil.rmtree(backup, ignore_errors=True)
+    if backup.exists() and not _remove_tree(backup, log):
+        log(f"Предупреждение: не удалось удалить резервную копию {backup}.")
 
 
 def perform_install(
@@ -1023,8 +1092,10 @@ def open_folder(target: Path, portable: bool) -> None:
 
 def uninstall(app_dir: Path, remove_data: bool = False) -> None:
     app = installed_app_path(app_dir)
-    if app.exists():
-        shutil.rmtree(app)
+    if app.exists() and not _remove_tree(app):
+        raise InstallError(
+            f"Не удалось удалить {app}. Закройте Chat Hub и проверьте права."
+        )
     launch_agent = (
         Path.home() / "Library" / "LaunchAgents"
         / "ru.chathub.desktop.autostart.plist"
@@ -1035,8 +1106,8 @@ def uninstall(app_dir: Path, remove_data: bool = False) -> None:
         pass
     data_root = Path.home() / "Library" / "Application Support" / DATA_DIR_NAME
     if remove_data and data_root.exists():
-        shutil.rmtree(data_root, ignore_errors=True)
-        shutil.rmtree(Path.home() / "Library" / "Logs" / DATA_DIR_NAME, ignore_errors=True)
+        _remove_tree(data_root)
+        _remove_tree(Path.home() / "Library" / "Logs" / DATA_DIR_NAME)
 
 
 # ---------------------------------------------------------------------------
@@ -1108,7 +1179,11 @@ def main(argv: list[str] | None = None) -> int:
         if not args.yes:
             print("Удаление требует --yes. Данные удаляются только с --remove-data.")
             return 1
-        uninstall(target, args.remove_data)
+        try:
+            uninstall(target, args.remove_data)
+        except InstallError as exc:
+            print(f"ОШИБКА: {exc}")
+            return 1
         print(f"Удалено: {installed_app_path(target)}")
         return 0
 

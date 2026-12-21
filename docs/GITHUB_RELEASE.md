@@ -11,12 +11,14 @@
 - Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
 - Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v1.3.6`
   (Latest, 20.12.2026).
-- В Release `v1.3.6` опубликованы Linux- и Windows-артефакты 1.3.6:
+- В Release `v1.3.6` опубликованы Linux-, Windows- и macOS-артефакты 1.3.6:
   `chathub-1.3.6-linux-installer.run` (+ `.sha256`),
   `chathub-1.3.6-linux-ffmpeg.tar.gz` (+ `.sha256`),
-  `chathub-1.3.6-windows-installer.exe` (+ `.sha256`) и
-  `chathub-1.3.6-windows.zip` (+ `.sha256`). macOS-сборка 1.3.6 готовится
-  на Apple Silicon и будет добавлена в релиз после сборки.
+  `chathub-1.3.6-windows-installer.exe` (+ `.sha256`),
+  `chathub-1.3.6-windows.zip` (+ `.sha256`),
+  `chathub-1.3.6-macos-arm64.dmg` (+ `.sha256`) и legacy-алиас
+  `ChatHub-macOS-arm64.dmg` (+ `.sha256`) для старых macOS-апдейтеров.
+  macOS-сборка собрана и опубликована 21.12.2026.
 - В Release `v1.3.5` загружены артефакты 1.3.5 для Linux, Windows и macOS
   (включая `chathub-1.3.5-macos-arm64.dmg` и `.sha256`), архив ffmpeg и патчи
   кодеков. Для совместимости со старыми апдейтерами macOS (<= 1.3.5)
@@ -29,7 +31,7 @@
 |---|---|---|
 | `src/`, `docs/`, `assets/`, `installers/` (скрипты и README) | да | — |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | да | — |
-| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.6` (Linux/Windows), `v1.3.5` (macOS) |
+| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.6` (Linux/Windows/macOS) |
 | `build/`, `build_macos.log`, `.venv*`, `__pycache__/` | нет | не публиковать |
 | `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ) | нет | Release `v1.3.5` |
 | `installers/windows/codecs/qt672-codecs.zip` (88 МБ) | нет | Release `v1.3.5` |
@@ -106,9 +108,21 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
      --clobber
    ```
 
-   macOS-сборку 1.3.6 (Apple Silicon) добавьте в релиз после сборки:
-   `chathub-1.3.6-macos-arm64.dmg` (+ `.sha256`), задание —
-   `docs/agents/AGENT_MACOS.md`.
+   macOS-сборка 1.3.6 (Apple Silicon) собрана 21.12.2026 и добавлена в релиз:
+
+   ```bash
+   cp "dist/chathub-1.3.6-macos-arm64.dmg" "dist/ChatHub-macOS-arm64.dmg"
+   (cd dist && shasum -a 256 "ChatHub-macOS-arm64.dmg" > "ChatHub-macOS-arm64.dmg.sha256")
+   gh release upload v1.3.6 \
+     "dist/chathub-1.3.6-macos-arm64.dmg" \
+     "dist/chathub-1.3.6-macos-arm64.dmg.sha256" \
+     "dist/ChatHub-macOS-arm64.dmg" \
+     "dist/ChatHub-macOS-arm64.dmg.sha256" \
+     --clobber
+   ```
+
+   Legacy-алиас `ChatHub-macOS-arm64.dmg` нужен старым апдейтерам macOS
+   (<= 1.3.5), которые ещё ищут неверсионированное имя.
 
 ## Создание релиза `v1.3.5`
 
@@ -210,8 +224,10 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 |---|---|
 | `chathub-1.3.6-linux-installer.run` | `89a1652aec47f9949740114016e84bdb5088af410968b85d065857197cb44e7c` |
 | `chathub-1.3.6-linux-ffmpeg.tar.gz` | `840b5522d2b7b3e692648664b999c7df04a9dfad9de0b1ba316c70eb6c639f5e` |
-
-Windows- и macOS-сборки 1.3.6 заполняются после пересборки на целевых ОС.
+| `chathub-1.3.6-windows-installer.exe` | `ef0b1dbd3c154fd5df560f854bbfd2153c9b3a59deec44ac1461181fe00dc2dc` |
+| `chathub-1.3.6-windows.zip` | `9eb0a883f8a875388087f9fd301f9ea1c5529d183b6940a517fc1acc38aac558` |
+| `chathub-1.3.6-macos-arm64.dmg` | `8f7fadf37841bc111b0eb2eb0a99f1474d574d0b7af2942ca3507d845e144347` |
+| `ChatHub-macOS-arm64.dmg` (legacy-алиас) | `8f7fadf37841bc111b0eb2eb0a99f1474d574d0b7af2942ca3507d845e144347` |
 
 ## SHA-256 артефактов 1.3.5
 

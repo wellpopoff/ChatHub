@@ -95,7 +95,11 @@ CODECS {"h264_aac":"probably","h264":"probably","hevc":"probably","vp9_opus":"pr
   `chathub-1.3.5-macos-arm64.dmg` (SHA-256
   `50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4`),
   `--codec-check` → 0 (`h264_aac: probably`), установщик проверяет кодеки;
-  DMG опубликован в Release v1.3.5.
+  DMG опубликован в Release v1.3.5. Пакет macOS 1.3.6 собран 21.12.2026 с
+  тем же патчем: `chathub-1.3.6-macos-arm64.dmg` (SHA-256
+  `8f7fadf37841bc111b0eb2eb0a99f1474d574d0b7af2942ca3507d845e144347`),
+  `--codec-check` → все `probably` (код 0), DMG и legacy-алиас
+  опубликованы в Release v1.3.6.
 
 Установщик `Chat Hub Setup.app` проверяет кодеки автоматически: запускает
 `Chat Hub.app/Contents/MacOS/Chat Hub --codec-check` (в т.ч. после установки)

@@ -1,6 +1,6 @@
 # ChatHub — состояние проекта для продолжения работы
 
-Дата снимка: 20.12.2026. Версия: **1.3.6**.
+Дата снимка: 21.12.2026. Версия: **1.3.6**.
 
 Инструкция для новой сессии/агента: `AGENTS.md` (читается автоматически).
 
@@ -35,11 +35,12 @@
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
   Releases.
-- В Release `v1.3.6` (Latest, 20.12.2026; Windows-сборки добавлены
-  21.12.2026) опубликованы артефакты 1.3.6 для Linux и Windows
+- В Release `v1.3.6` (Latest, 20.12.2026; Windows- и macOS-сборки добавлены
+  21.12.2026) опубликованы артефакты 1.3.6 для Linux, Windows и macOS
   (`chathub-1.3.6-linux-installer.run`, `chathub-1.3.6-linux-ffmpeg.tar.gz`,
-  `chathub-1.3.6-windows-installer.exe`, `chathub-1.3.6-windows.zip` и их
-  `.sha256`); macOS-сборка 1.3.6 готовится на Apple Silicon.
+  `chathub-1.3.6-windows-installer.exe`, `chathub-1.3.6-windows.zip`,
+  `chathub-1.3.6-macos-arm64.dmg`, legacy-алиас `ChatHub-macOS-arm64.dmg`
+  и их `.sha256`).
 - В Release `v1.3.5` (16.12.2026; macOS-сборка добавлена 17.12.2026)
   опубликованы артефакты 1.3.5 для Linux, Windows и macOS, архив ffmpeg и
   кодек-патчи; SHA-256 локальных файлов совпадают с digest GitHub.
@@ -73,8 +74,10 @@
 
 ## macOS
 
-- Статус: **macOS 1.3.6 не собрана** — нужен Apple Silicon (задание и команды:
-  `docs/agents/AGENT_MACOS.md`); в Release `v1.3.5` опубликована сборка 1.3.5.
+- Статус: **macOS 1.3.6 собрана и опубликована 21.12.2026** в Release
+  `v1.3.6`: `chathub-1.3.6-macos-arm64.dmg` (~338 МБ, SHA-256
+  `8f7fadf37841bc111b0eb2eb0a99f1474d574d0b7af2942ca3507d845e144347`) и
+  legacy-алиас `ChatHub-macOS-arm64.dmg` для апдейтеров <= 1.3.5.
 - Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/chathub-1.3.6-macos-arm64.dmg`.
 - Спецификации PyInstaller: `installers/macos/chathub.spec` (приложение) и `setup.spec` (мастер).
 - Qt-мастер: `installer_macos.py` (ядро/CLI), `installer_gui.py` (QWizard), режимы «интеграция»/«portable», встроенный `GUIDE.md`; payload — `Contents/Resources/payload.zip`.
@@ -87,6 +90,16 @@
 - При старте приложение проверяет `CGPreflightScreenCaptureAccess()` и
   запрашивает доступ к записи экрана; в диалоге выбора источника при пустом
   списке есть кнопка «Открыть настройки».
+- **1.3.6 собрана 21.12.2026 на macOS 27.3 / arm64** во внешнем venv
+  (`CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv"`):
+  `Chat Hub.app`, `Chat Hub Setup.app`, DMG; подпись «ChatHub Local Signing»
+  валидна, `--codec-check` → все `probably` (код 0), `Chat Hub Setup --check`
+  → 0, `GUIDE.md`/`README_MACOS.md` версии 1.3.6. Проверены портативная
+  установка, переустановка поверх read-only `Versions`, удаление через
+  `--uninstall`, 32 юнит-теста; в установщик и macOS-helper добавлено
+  корректное удаление старых `.app`/бэкапов с read-only `Versions` и откат
+  при ошибке `ditto`. `updater.py --check` для 1.3.5 видит 1.3.6 и
+  `chathub-1.3.6-macos-arm64.dmg` с верным SHA-256.
 - **1.3.5 собрана 17.12.2026 на macOS 27.3 / arm64 с тем же функционалом,
   что Linux/Windows**: автозагрузка (`LaunchAgent`), автообновление через
   GitHub Releases, кодеки H.264/AAC, режимы интеграция/portable и встроенный
@@ -116,7 +129,8 @@
 - Сборка идёт в локальном временном каталоге вне проекта; готовые `.app`,
   установщик и DMG копируются в `dist/` через `ditto` только после подписи
   и упаковки, после чего подпись итоговых копий проверяется, а SHA-256 DMG
-  пишется в `dist/chathub-1.3.5-macos-arm64.dmg.sha256`. Для проектов в облачной
+  пишется в `dist/chathub-<версия>-macos-arm64.dmg.sha256` (для 1.3.6 —
+  `dist/chathub-1.3.6-macos-arm64.dmg.sha256`). Для проектов в облачной
   папке окружение сборки выносится наружу через `CHATHUB_MACOS_VENV`
   (по умолчанию остаётся `.venv-macos`).
 - **Важно про Yandex Disk:** облачная синхронизация папки проекта может
@@ -169,12 +183,11 @@
 ## Открытые задачи
 
 1. **Ubuntu KDE, демонстрация экрана: «нет источников»**. Установщик ставит `xdg-desktop-portal-kde`/`pipewire`; проверить после перезахода в сеанс и сравнить Wayland/X11. Состояние портала попадает в `portal.txt`.
-2. **Собрать macOS 1.3.6 на Apple Silicon** (`docs/agents/AGENT_MACOS.md`),
-   добавить `chathub-1.3.6-macos-arm64.dmg` (+ `.sha256`) в Release `v1.3.6`
-   и проверить на чистой ОС установку из DMG/мастера в `/Applications` и
-   portable, TCC (микрофон/камера/экран), звонок MAX, демонстрацию экрана,
-   автозагрузку/обновления 1.3.5 → 1.3.6 и воспроизведение MP4 H.264/AAC.
-   Сборка macOS 1.3.5 уже опубликована в Release v1.3.5.
+2. **macOS 1.3.6 опубликована** в Release `v1.3.6` (DMG + legacy-алиас,
+   SHA-256 совпадает). Осталось ручное тестирование на чистой ОС: установка
+   из DMG/мастера в `/Applications` и portable, TCC (микрофон/камера/экран),
+   звонок MAX, демонстрация экрана, автообновление 1.3.5 → 1.3.6 через UI и
+   воспроизведение реального MP4 H.264/AAC.
 3. **Проверить Windows-установщик на чистой VM без Python** и подписать
    артефакты (Authenticode); на macOS — подпись/notarization при наличии
    Developer ID. Сейчас macOS подписана локальным сертификатом, без
@@ -201,7 +214,7 @@
 - **Qt-установщик для Linux** — 1.3.0. `installer_linux.py` (ядро/CLI), `installer_gui.py` (мастер), `installer_bootstrap.sh`, self-extracting `.run`. Мастер проверяет систему, ставит недостающие пакеты через pkexec, даёт выбрать каталог и режим (интеграция/portable), обновляет с сохранением `UserData`, создаёт профиль. CLI: `--check`, `--auto`, `--text`, `--portable`. Встроенное руководство: `docs/guides/LINUX.md` → `GUIDE.md`.
 - **Встроенные руководства** — `docs/guides/{LINUX,WINDOWS,MACOS}.md`; во всех версиях один пункт «Система → Справка» открывает `GUIDE.md`; установщик Linux/Windows/macOS содержит тот же гайд. Старый краткий `HELP_HTML` удалён.
 - **Кодеки видео** — 1.3.1. Linux: ffmpeg вшит в пакет. Windows и macOS: Qt 6.7.2 Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON` (`installers/windows/codecs/qt672-codecs.zip`, `installers/macos/codecs/qt672-macos-codecs.tar.xz`), `--codec-check` возвращает `h264_aac: probably`.
-- **Версия 1.3.6: исправление зависаний** — 20.12.2026. Исправлено падение renderer-процесса QtWebEngine (автоперезагрузка вкладки, до 3 падений за 5 минут), подавлен шум `preloaded` в журнале, уточнена подсказка ошибки обновлений, исправлена проверка автозагрузки Windows. `VERSION` 1.3.6; Linux- и Windows-пакеты собраны и опубликованы в Release v1.3.6; macOS 1.3.6 нужно пересобрать на Apple Silicon. 21.12.2026 по итогам ревью исправлены: валидация каталога и деинсталлятор Windows, кириллица в путях helper-обновления Windows, удаление страниц/истории падений при удалении профиля, журнал и восстановление в macOS-helper обновления, `sys.excepthook` при `pythonw.exe`, проверка патча кодеков в runtime и ошибка проверки системы в мастере; Windows-сборки 1.3.6 пересобраны и переопубликованы.
+- **Версия 1.3.6: исправление зависаний** — 20.12.2026. Исправлено падение renderer-процесса QtWebEngine (автоперезагрузка вкладки, до 3 падений за 5 минут), подавлен шум `preloaded` в журнале, уточнена подсказка ошибки обновлений, исправлена проверка автозагрузки Windows. `VERSION` 1.3.6; Linux-, Windows- и macOS-пакеты собраны и опубликованы в Release v1.3.6. 21.12.2026 по итогам ревью исправлены: валидация каталога и деинсталлятор Windows, кириллица в путях helper-обновления Windows, удаление страниц/истории падений при удалении профиля, журнал и восстановление в macOS-helper обновления, `sys.excepthook` при `pythonw.exe`, проверка патча кодеков в runtime и ошибка проверки системы в мастере; Windows-сборки 1.3.6 пересобраны и переопубликованы; затем macOS 1.3.6 собрана и опубликована (включая фикс удаления read-only `Versions` в установщике/апдейтере).
 - **Версия 1.3.5: автозагрузка** — 16.12.2026. `src/autostart.py`, пункт «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, упаковка Linux/Windows/macOS, удаление записей при деинсталляции, тесты `tests/test_autostart.py`. `VERSION` 1.3.5; Linux-пакеты 1.3.5 собраны; Release v1.3.5 с Linux asset’ами опубликован.
 - **Версия 1.3.4** — 16.12.2026. Аудит: ruff/pyflakes/compileall/bash -n — чисто, ошибок не выявлено. `VERSION` 1.3.4; Linux-пакеты 1.3.4 собраны; Release v1.3.4 с Linux asset’ами опубликован; mock e2e 1.3.3 → 1.3.4 (SHA-256, установка, `UserData`) пройден. Локальная 1.3.3 не трогалась.
 - **Версия 1.3.2 и проверка автообновления** — 16.12.2026. `VERSION` 1.3.2; Linux-пакеты 1.3.2 собраны. Механизм обновления проверен end-to-end на mock GitHub API: 1.3.1 → проверка релиза v1.3.2 → выбор asset → SHA-256 → загрузка → установка `.run --auto` → `UserData` сохранён, версия 1.3.2. Репозиторий исправлен на реальный `wellpopoff/ChatHub` (Release v1.3.1); для реальной проверки 1.3.1→1.3.2 нужен Release `v1.3.2` с asset’ами. Улучшено сообщение 404, добавлена настройка `updates/repo`.
