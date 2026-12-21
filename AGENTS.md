@@ -68,7 +68,7 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
 публикуются в GitHub Releases (см. `docs/GITHUB_RELEASE.md`). Репозиторий
 опубликован: <https://github.com/wellpopoff/ChatHub>, remote `origin`, ветка
 `main`; сайт проекта — <https://wellpopoff.github.io/ChatHub/>. Последний
-релиз — `v1.3.8` (Linux 1.3.8; Windows/macOS 1.3.7 в `v1.3.7`; для старых
+релиз — `v1.3.8` (Linux и Windows 1.3.8; macOS 1.3.7 в `v1.3.7`; для старых
 macOS-апдейтеров в релизе есть legacy-алиас `ChatHub-macOS-arm64.dmg`).
 
 ## Важные архитектурные решения
@@ -195,7 +195,7 @@ macOS-апдейтеров в релизе есть legacy-алиас `ChatHub-m
   установки; при отсутствии предупреждает, но не блокирует. Пункт Chromium
   на macOS скрыт. Собраны `.app`, `Chat Hub Setup.app` и DMG 1.3.1; проверены
   кодеки (`.app`, DMG, portable), подпись, `--check`, портативная установка.
-- **Версия 1.3.8: «Открыть папку пользователя»** — 21.12.2026. В меню «Система» добавлен пункт открытия `UserData` в файловом менеджере (Linux/Windows/macOS), обновлены документация и гайды; Linux-пакеты 1.3.8 собраны и опубликованы в Release v1.3.8.
+- **Версия 1.3.8: «Открыть папку пользователя»** — 21.12.2026. В меню «Система» добавлен пункт открытия `UserData` в файловом менеджере (Linux/Windows/macOS), обновлены документация и гайды; Linux-пакеты 1.3.8 собраны и опубликованы в Release v1.3.8. Windows-сборка 1.3.8 собрана и опубликована 21.12.2026 (та же функция, исправления 1.3.6–1.3.8, `updater.py` с fallback); macOS 1.3.8 — пересобрать на Apple Silicon.
 - **Версия 1.3.7: Linux с исправлениями других ОС** — 21.12.2026. Синхронизированы общие исправления `src/app.py` (parent страницы `view`, очистка страниц/попапов и истории падений при удалении профиля, `sys.excepthook` без stderr), Linux-helper удаляет временный каталог обновления; docs/сайт/гайды обновлены до 1.3.7; Linux-пакеты 1.3.7 собраны и опубликованы в Release v1.3.7; затем macOS 1.3.7 собрана и опубликована (DMG + legacy-алиас), что также устранило ошибку проверки обновлений на macOS 1.3.6.
 - **Версия 1.3.6: исправление зависаний** — 20.12.2026. `VERSION` 1.3.6. Исправлено: автоперезагрузка вкладки после падения renderer-процесса QtWebEngine (до 3 падений за 5 минут), подавление шума `preloaded using link preload`, подсказка про интернет только при сетевой ошибке, проверка автозагрузки Windows. Linux-пакеты 1.3.6 собраны, Release v1.3.6 с Linux asset’ами опубликован. 21.12.2026 Windows- и macOS-сборки 1.3.6 собраны и опубликованы (включая legacy-алиас macOS); исправлены read-only удаление/откат `.app` в установщике и macOS-апдейтере, добавлены тесты `tests/test_installer_macos_cleanup.py` (всего 32).
 - **Версия 1.3.5: автозагрузка** — 16.12.2026. `VERSION` 1.3.5; добавлен `src/autostart.py` (Linux `.desktop` в `~/.config/autostart`, Windows `HKCU\...\Run`, macOS `LaunchAgent`), галочка «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, удаление записей при удалении приложения, тесты `tests/test_autostart.py`; пакет/установщики включают `autostart.py`. Linux-пакеты 1.3.5 собраны; Windows 1.3.5 пересобран как офлайн: `chathub-1.3.5-windows-installer.exe` (имя с версией, как у Linux) и `chathub-1.3.5-windows.zip` со встроенным `runtime.zip` (Python 3.12 + PyQt6/QtWebEngine 6.7.2 + кодеки), без скачиваний при установке; `updater.py` выбирает версионированное имя с fallback на `ChatHubSetup.exe`; проверены офлайн-установка, кодеки, автообновление и тесты, артефакты добавлены в Release v1.3.5. macOS 1.3.5 собрана 17.12.2026 на macOS 27.3 / arm64 с `updater`/`autostart` (LaunchAgent), кодеками H.264/AAC и режимами интеграция/portable; DMG `chathub-1.3.5-macos-arm64.dmg` (SHA-256 `50cf4300ea43ea35f81657254a9ce40959ee1840934a45f507d9e2358bcafbb4`) проверен (подпись, `--check`, портативная установка, `--codec-check`) и добавлен в Release v1.3.5; исправлено чтение версии в macOS-бандле
@@ -239,19 +239,20 @@ installers\windows\build_windows_installer.bat
 ```
 
 Результат: `dist\chathub-<версия>-windows-installer.exe` и
-`dist\chathub-<версия>-windows.zip` (+ `.sha256`). В 1.3.7 это
-`chathub-1.3.7-windows-installer.exe` и `chathub-1.3.7-windows.zip`. На
+`dist\chathub-<версия>-windows.zip` (+ `.sha256`). В 1.3.8 это
+`chathub-1.3.8-windows-installer.exe` и `chathub-1.3.8-windows.zip`. На
 целевом ПК: распаковать ZIP и запустить `setup_windows.bat` (распакует
 встроенный `runtime.zip` в `runtime\`, интернет не нужен) либо запустить
-`chathub-1.3.7-windows-installer.exe` (офлайн-режимы «интеграция»/«portable»,
+`chathub-1.3.8-windows-installer.exe` (офлайн-режимы «интеграция»/«portable»,
 встроенная «Справка»). Системный Python на целевом ПК не нужен.
 
-В 1.3.7 Windows-сборки собраны с кодек-патчем H.264/AAC
+В 1.3.8 Windows-сборки собраны с кодек-патчем H.264/AAC
 (`installers/windows/codecs/qt672-codecs.zip`, Qt 6.7.2 Fsu0413;
-PyQt6 зафиксирован на 6.7.1/Qt 6.7.2) и опубликованы в Release `v1.3.7`.
-Проверено: установка через `chathub-1.3.7-windows-installer.exe` (имя с
+PyQt6 зафиксирован на 6.7.1/Qt 6.7.2) и опубликованы в Release `v1.3.8`.
+Проверено: установка через `chathub-1.3.8-windows-installer.exe` (имя с
 версией) и `setup_windows.bat`, офлайн-установка без сети, `--codec-check` → 0,
-реальный MP4 H.264+AAC играет. `updater.py` в 1.3.7 ищет ближайший релиз с
+реальный MP4 H.264+AAC играет. В 1.3.8 добавлен пункт «Система → Открыть
+папку пользователя» (как в Linux); `updater.py` ищет ближайший релиз с
 asset для текущей ОС, если в Latest его нет.
   На Windows GPU-ускорение и hardware video decode включены (disable-gpu —
   только Linux), чтобы видео в чатах не тормозило.

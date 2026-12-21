@@ -11,10 +11,13 @@
 - Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
 - Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v1.3.6`,
   `v1.3.7`, `v1.3.8` (Latest, 21.12.2026).
-- В Release `v1.3.8` опубликованы Linux-артефакты 1.3.8:
+- В Release `v1.3.8` опубликованы Linux- и Windows-артефакты 1.3.8:
   `chathub-1.3.8-linux-installer.run` (+ `.sha256`),
-  `chathub-1.3.8-linux-ffmpeg.tar.gz` (+ `.sha256`). Windows- и
-  macOS-сборки 1.3.8 нужно пересобрать на целевых ОС; сборки 1.3.7 — в `v1.3.7`.
+  `chathub-1.3.8-linux-ffmpeg.tar.gz` (+ `.sha256`),
+  `chathub-1.3.8-windows-installer.exe` (+ `.sha256`) и
+  `chathub-1.3.8-windows.zip` (+ `.sha256`). Windows-сборка собрана и
+  опубликована 21.12.2026. macOS-сборку 1.3.8 нужно пересобрать на Apple
+  Silicon; сборки 1.3.7 — в `v1.3.7`.
 - В Release `v1.3.7` опубликованы Linux-, macOS- и Windows-артефакты 1.3.7:
   `chathub-1.3.7-linux-installer.run` (+ `.sha256`),
   `chathub-1.3.7-linux-ffmpeg.tar.gz` (+ `.sha256`),
@@ -44,11 +47,11 @@
 |---|---|---|
 | `src/`, `docs/`, `assets/`, `installers/` (скрипты и README) | да | — |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | да | — |
-| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.7` (Linux/Windows/macOS) |
+| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.8` (Linux/Windows), `v1.3.7` (macOS) |
 | `build/`, `build_macos.log`, `.venv*`, `__pycache__/` | нет | не публиковать |
 | `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ) | нет | Release `v1.3.5` |
 | `installers/windows/codecs/qt672-codecs.zip` (88 МБ) | нет | Release `v1.3.5` |
-| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.7-linux-ffmpeg.tar.gz` в Release `v1.3.7` |
+| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.8-linux-ffmpeg.tar.gz` в Release `v1.3.8` |
 
 В репозитории остаются README кодеков и исходный код; при чистом клоне
 бинарные ассеты нужно скачать из Release и положить на место (см. ниже).
@@ -103,6 +106,22 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
      "dist/chathub-1.3.8-linux-ffmpeg.tar.gz.sha256" \
      --title "Chat Hub 1.3.8" \
      --notes-file docs/releases/1.3.8.md
+   ```
+
+3. Windows-сборки 1.3.8 собраны 21.12.2026 и добавлены в релиз:
+
+   ```bat
+   installers\windows\build_windows_package.bat
+   installers\windows\build_windows_installer.bat
+   ```
+
+   ```bash
+   gh release upload v1.3.8 \
+     "dist/chathub-1.3.8-windows-installer.exe" \
+     "dist/chathub-1.3.8-windows-installer.exe.sha256" \
+     "dist/chathub-1.3.8-windows.zip" \
+     "dist/chathub-1.3.8-windows.zip.sha256" \
+     --clobber
    ```
 
 ## Создание релиза `v1.3.7`
@@ -313,6 +332,8 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 |---|---|
 | `chathub-1.3.8-linux-installer.run` | `b3c239433b5bc46c7a0d9f68fcde32c36bc7883eba298af3a47fe39c6c2112f4` |
 | `chathub-1.3.8-linux-ffmpeg.tar.gz` | `b55bef2e8510fa15ad0aa00036bdd510c4c768cb599f473d42b4fdcc913fc5cf` |
+| `chathub-1.3.8-windows-installer.exe` | `a2654af56b6c64fe3ed538c47f601246554a449541cfb5eae3d870905b5bec96` |
+| `chathub-1.3.8-windows.zip` | `66d96900211ff04246f42497c43a5b97b291dc674ecfd246d2a9b1741c1e4b83` |
 
 ## SHA-256 артефактов 1.3.7
 
