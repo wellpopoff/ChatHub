@@ -1,10 +1,10 @@
 # Chat Hub — сборка для Windows
 
-Актуальная версия: **1.3.5** (см. `VERSION`).
+Актуальная версия: **1.3.6** (см. `VERSION`).
 Сборка выполняется на Windows 10/11 x64.
 
-В 1.3.5 оба артефакта собраны 16.12.2026: `chathub-1.3.5-windows.zip` и
-`chathub-1.3.5-windows-installer.exe` (Qt-установщик из
+В 1.3.6 оба артефакта собраны 21.12.2026: `chathub-1.3.6-windows.zip` и
+`chathub-1.3.6-windows-installer.exe` (Qt-установщик из
 `installers\windows\installer_windows.py` + `installer_gui.py`). Оба
 полностью офлайн: внутри уже лежат Python 3.12, PyQt6/QtWebEngine 6.7.2 и
 кодеки H.264/AAC, при установке ничего не скачивается.
@@ -118,13 +118,13 @@ installers\windows\build_windows_installer.bat
    установки, `VERSION` и `runtime\runtime.zip` (~177 МБ).
 5. Пишет `dist\chathub-<версия>-windows-installer.exe.sha256`.
 
-Результат 1.3.5: ~220 МБ, полностью офлайн. Системный Python на целевом ПК не
+Результат 1.3.6: ~221 МБ, полностью офлайн. Системный Python на целевом ПК не
 нужен, интернет при установке не используется.
 Проверка CLI без графического интерфейса:
 
 ```bat
-dist\chathub-1.3.5-windows-installer.exe --check --dir "%LOCALAPPDATA%\ChatHub"
-dist\chathub-1.3.5-windows-installer.exe --auto --dir "%TEMP%\chathub-test" --portable --no-run
+dist\chathub-1.3.6-windows-installer.exe --check --dir "%LOCALAPPDATA%\ChatHub"
+dist\chathub-1.3.6-windows-installer.exe --auto --dir "%TEMP%\chathub-test" --portable --no-run
 ```
 
 `--check` возвращает 0, если обязательные компоненты готовы, и 2, если

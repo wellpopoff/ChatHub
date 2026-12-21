@@ -111,7 +111,7 @@ dist\chathub-<версия>-windows.zip.sha256
 
 ## 7. Шаг 3. Qt-установщик
 
-Установщик реализован в 1.3.0 и пересобран в 1.3.5 как офлайн-версия
+Установщик реализован в 1.3.0 и пересобран в 1.3.6 как офлайн-версия
 (`installer_windows.py`, `installer_gui.py`, `build_windows_runtime.py`,
 `runtime.zip`; см. `docs/INSTALLER_WINDOWS.md`). Минимальный состав:
 
@@ -188,8 +188,8 @@ installers\windows\build_windows_installer.bat
 
 ```bat
 signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
-  /a "dist\chathub-1.3.5-windows-installer.exe"
-signtool verify /pa /v "dist\chathub-1.3.5-windows-installer.exe"
+  /a "dist\chathub-1.3.6-windows-installer.exe"
+signtool verify /pa /v "dist\chathub-1.3.6-windows-installer.exe"
 ```
 
 Если сертификата нет — отметь это в отчёте, не подменяй подпись.

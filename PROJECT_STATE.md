@@ -35,9 +35,11 @@
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
   Releases.
-- В Release `v1.3.6` (Latest, 20.12.2026) опубликованы Linux-артефакты 1.3.6
-  (`chathub-1.3.6-linux-installer.run`, `.sha256`, архив ffmpeg);
-  Windows/macOS-сборки 1.3.6 пересобираются на целевых ОС.
+- В Release `v1.3.6` (Latest, 20.12.2026; Windows-сборки добавлены
+  21.12.2026) опубликованы артефакты 1.3.6 для Linux и Windows
+  (`chathub-1.3.6-linux-installer.run`, `chathub-1.3.6-linux-ffmpeg.tar.gz`,
+  `chathub-1.3.6-windows-installer.exe`, `chathub-1.3.6-windows.zip` и их
+  `.sha256`); macOS-сборка 1.3.6 готовится на Apple Silicon.
 - В Release `v1.3.5` (16.12.2026; macOS-сборка добавлена 17.12.2026)
   опубликованы артефакты 1.3.5 для Linux, Windows и macOS, архив ffmpeg и
   кодек-патчи; SHA-256 локальных файлов совпадают с digest GitHub.
@@ -65,13 +67,15 @@
 - Qt-установщик: `installers/windows/installer_windows.py`, `installer_gui.py`, `build_windows_installer.bat` + `build_windows_runtime.py/.bat` → `dist\chathub-<версия>-windows-installer.exe`; режимы «интеграция»/«portable», встроенный `GUIDE.md`, полностью офлайн (внутри `runtime\runtime.zip`).
 - **Плавное видео на Windows** — 15.12.2026: `--disable-gpu/--disable-gpu-compositing/--disable-software-rasterizer` теперь только на Linux; на Windows включены GPU-ускорение и `--enable-accelerated-video-decode` (иначе MP4 H.264/AAC декодировался программно и тормозил). WebGL/3D-API по-прежнему отключены.
 - **Кодеки H.264/AAC** — 15.12.2026: официальные колёса `PyQt6-WebEngine` собраны без проприетарных кодеков (в 6.140.1 `canPlayType` для H.264/AAC пустой). В Windows-сборку добавлен патч `installers/windows/codecs/qt672-codecs.zip` — файлы QtWebEngine 6.7.2 из сборки Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON`. Версии зафиксированы: `PyQt6==6.7.1`, `PyQt6-Qt6==6.7.2`, `PyQt6-WebEngine==6.7.0`, `PyQt6-WebEngine-Qt6==6.7.2`; `setup_windows.bat` и `installer_windows.py` применяют патч в `runtime\Lib\site-packages\PyQt6\Qt6`, маркер `runtime\.chathub-codecs`. Проверено: `canPlayType` → `probably`, реальный MP4 H.264+AAC проигрывается (`readyState=4`, 320×240, без ошибок). Подробности — `installers/windows/codecs/README.md`.
-- Статус: **1.3.5 офлайн-сборки собраны и проверены на Windows 11 x64**: `dist\chathub-1.3.5-windows-installer.exe` (SHA-256 `5b01222c1fb86a0c8314354d22136315045c382d28a331c70e5ca0147f64d841`, ~220 МБ) и `dist\chathub-1.3.5-windows.zip` (SHA-256 `301caf32a743d1514208cf3bb1e0b74f5435d1021461e8bd808ecab196febf34`, ~184 МБ). Внутри `runtime.zip` (~177 МБ): Python 3.12.10, PyQt6 6.7.1/Qt 6.7.2, кодек-патч H.264/AAC. Проверено: офлайн-установка без сетевых вызовов (сеть замокана на ошибку), `--auto --portable` без `--install-deps`, portable ZIP через `setup_windows.bat`, `--codec-check` → все `probably` (код 0), `updater.py --check` → 1.3.5, автозагрузка HKCU Run, тесты `tests/test_updater_assets.py` (новое имя установщика + fallback на `ChatHubSetup.exe`). Локальная установка `%LOCALAPPDATA%\ChatHub` обновлена новым офлайн-установщиком. Артефакты обновлены в Release v1.3.5.
+- Статус: **1.3.6 офлайн-сборки собраны и проверены на Windows 11 x64 (21.12.2026)**: `dist\chathub-1.3.6-windows-installer.exe` (SHA-256 `97ae15f32b96accebd98d98016b3cd8319f23f6b051e0fe13532f92aa6907504`, 221 411 843 байт, ~221 МБ) и `dist\chathub-1.3.6-windows.zip` (SHA-256 `7f69d11fbd69d78284d84764c26838f8f255aee06698e04288d130c12fb20bc1`, 184 360 463 байта, ~184 МБ). Внутри `runtime.zip` (185 171 851 байт, SHA-256 `1c28c04ce262fed036fd0a70263b6b4e42758cb62058d73858a9c3449b6301b4`): Python 3.12.10, PyQt6 6.7.1/Qt 6.7.2, кодек-патч H.264/AAC. Проверено: `--check` (код 2 до установки runtime, 0 после), `--auto --portable --dir <путь с пробелами и кириллицей> --no-run` без `--install-deps` (runtime распакован из встроенного `runtime.zip`, сеть не используется), `--codec-check` → все `probably` (код 0), `app.py` содержит фикс 1.3.6 (`on_render_process_terminated`), `updater.py`/`autostart.py` на месте, юнит-тесты 21 OK (2 Linux-only skipped), portable ZIP через `setup_windows.bat`, выбор Windows asset 1.3.6 в `updater.py`. Артефакты добавлены в Release v1.3.6.
 - Инструкции: `docs/BUILD_WINDOWS.md`, `docs/INSTALLER_WINDOWS.md`.
 - Обновление Chromium: пункт «Проверить обновление Chromium…» скрыт (стек PyQt6/Qt 6.7.2 зафиксирован под кодеки H.264/AAC).
 
 ## macOS
 
-- Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/chathub-1.3.5-macos-arm64.dmg`.
+- Статус: **macOS 1.3.6 не собрана** — нужен Apple Silicon (задание и команды:
+  `docs/agents/AGENT_MACOS.md`); в Release `v1.3.5` опубликована сборка 1.3.5.
+- Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/chathub-1.3.6-macos-arm64.dmg`.
 - Спецификации PyInstaller: `installers/macos/chathub.spec` (приложение) и `setup.spec` (мастер).
 - Qt-мастер: `installer_macos.py` (ядро/CLI), `installer_gui.py` (QWizard), режимы «интеграция»/«portable», встроенный `GUIDE.md`; payload — `Contents/Resources/payload.zip`.
 - Инструкции: `docs/BUILD_MACOS.md`, `docs/INSTALLER_MACOS.md`; для пользователя — `docs/README_MACOS.md`.
@@ -165,10 +169,12 @@
 ## Открытые задачи
 
 1. **Ubuntu KDE, демонстрация экрана: «нет источников»**. Установщик ставит `xdg-desktop-portal-kde`/`pipewire`; проверить после перезахода в сеанс и сравнить Wayland/X11. Состояние портала попадает в `portal.txt`.
-2. **Проверить macOS 1.3.5 на чистой ОС**: установка из DMG/мастера в
-   `/Applications` и portable, TCC (микрофон/камера/экран), звонок MAX,
-   демонстрация экрана, автозагрузка/обновления и реальное воспроизведение
-   MP4 H.264/AAC. Сборка macOS 1.3.5 уже опубликована в Release v1.3.5.
+2. **Собрать macOS 1.3.6 на Apple Silicon** (`docs/agents/AGENT_MACOS.md`),
+   добавить `chathub-1.3.6-macos-arm64.dmg` (+ `.sha256`) в Release `v1.3.6`
+   и проверить на чистой ОС установку из DMG/мастера в `/Applications` и
+   portable, TCC (микрофон/камера/экран), звонок MAX, демонстрацию экрана,
+   автозагрузку/обновления 1.3.5 → 1.3.6 и воспроизведение MP4 H.264/AAC.
+   Сборка macOS 1.3.5 уже опубликована в Release v1.3.5.
 3. **Проверить Windows-установщик на чистой VM без Python** и подписать
    артефакты (Authenticode); на macOS — подпись/notarization при наличии
    Developer ID. Сейчас macOS подписана локальным сертификатом, без
@@ -195,7 +201,7 @@
 - **Qt-установщик для Linux** — 1.3.0. `installer_linux.py` (ядро/CLI), `installer_gui.py` (мастер), `installer_bootstrap.sh`, self-extracting `.run`. Мастер проверяет систему, ставит недостающие пакеты через pkexec, даёт выбрать каталог и режим (интеграция/portable), обновляет с сохранением `UserData`, создаёт профиль. CLI: `--check`, `--auto`, `--text`, `--portable`. Встроенное руководство: `docs/guides/LINUX.md` → `GUIDE.md`.
 - **Встроенные руководства** — `docs/guides/{LINUX,WINDOWS,MACOS}.md`; во всех версиях один пункт «Система → Справка» открывает `GUIDE.md`; установщик Linux/Windows/macOS содержит тот же гайд. Старый краткий `HELP_HTML` удалён.
 - **Кодеки видео** — 1.3.1. Linux: ffmpeg вшит в пакет. Windows и macOS: Qt 6.7.2 Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON` (`installers/windows/codecs/qt672-codecs.zip`, `installers/macos/codecs/qt672-macos-codecs.tar.xz`), `--codec-check` возвращает `h264_aac: probably`.
-- **Версия 1.3.6: исправление зависаний** — 20.12.2026. Исправлено падение renderer-процесса QtWebEngine (автоперезагрузка вкладки, до 3 падений за 5 минут), подавлен шум `preloaded` в журнале, уточнена подсказка ошибки обновлений, исправлена проверка автозагрузки Windows. `VERSION` 1.3.6; Linux-пакеты собраны и опубликованы в Release v1.3.6; Windows/macOS 1.3.6 нужно пересобрать.
+- **Версия 1.3.6: исправление зависаний** — 20.12.2026. Исправлено падение renderer-процесса QtWebEngine (автоперезагрузка вкладки, до 3 падений за 5 минут), подавлен шум `preloaded` в журнале, уточнена подсказка ошибки обновлений, исправлена проверка автозагрузки Windows. `VERSION` 1.3.6; Linux- и Windows-пакеты собраны и опубликованы в Release v1.3.6; macOS 1.3.6 нужно пересобрать на Apple Silicon.
 - **Версия 1.3.5: автозагрузка** — 16.12.2026. `src/autostart.py`, пункт «Система → Запуск вместе с системой» в `ui_kde.py`/`ui_desktop.py`, обработчики в `app.py`, упаковка Linux/Windows/macOS, удаление записей при деинсталляции, тесты `tests/test_autostart.py`. `VERSION` 1.3.5; Linux-пакеты 1.3.5 собраны; Release v1.3.5 с Linux asset’ами опубликован.
 - **Версия 1.3.4** — 16.12.2026. Аудит: ruff/pyflakes/compileall/bash -n — чисто, ошибок не выявлено. `VERSION` 1.3.4; Linux-пакеты 1.3.4 собраны; Release v1.3.4 с Linux asset’ами опубликован; mock e2e 1.3.3 → 1.3.4 (SHA-256, установка, `UserData`) пройден. Локальная 1.3.3 не трогалась.
 - **Версия 1.3.2 и проверка автообновления** — 16.12.2026. `VERSION` 1.3.2; Linux-пакеты 1.3.2 собраны. Механизм обновления проверен end-to-end на mock GitHub API: 1.3.1 → проверка релиза v1.3.2 → выбор asset → SHA-256 → загрузка → установка `.run --auto` → `UserData` сохранён, версия 1.3.2. Репозиторий исправлен на реальный `wellpopoff/ChatHub` (Release v1.3.1); для реальной проверки 1.3.1→1.3.2 нужен Release `v1.3.2` с asset’ами. Улучшено сообщение 404, добавлена настройка `updates/repo`.

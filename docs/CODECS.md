@@ -75,13 +75,13 @@ CODECS {"h264_aac":"probably","h264":"probably","hevc":"probably","vp9_opus":"pr
 Статус:
 
 - **Linux:** кодеки вшиты и проверены (`installers/linux/ffmpeg/`), архив
-  `chathub-1.3.5-linux-ffmpeg.tar.gz` приложен к Release v1.3.5.
+  `chathub-1.3.6-linux-ffmpeg.tar.gz` приложен к Release v1.3.6.
 - **Windows:** начиная с 1.3.1 сборка использует кодек-патч
   (`installers/windows/codecs/qt672-codecs.zip`, Qt 6.7.2 Fsu0413,
   `-DFEATURE_webengine_proprietary_codecs=ON`; стек PyQt6 6.7.1 / Qt 6.7.2
-  зафиксирован, пункт обновления Chromium скрыт). В 1.3.5 готовый
-  `runtime.zip` с патчем встроен в `chathub-1.3.5-windows-installer.exe` и
-  `chathub-1.3.5-windows.zip` — установка офлайн, `--codec-check` → 0.
+  зафиксирован, пункт обновления Chromium скрыт). В 1.3.6 готовый
+  `runtime.zip` с патчем встроен в `chathub-1.3.6-windows-installer.exe` и
+  `chathub-1.3.6-windows.zip` — установка офлайн, `--codec-check` → 0.
 - **macOS:** начиная с 1.3.1 сборка собирается с кодек-патчем
   `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ, SHA-256
   `14671a9cc9e8f168f99fd63b2d54d5bc6c9ec28f2c03adca38103df15b7a7882`;

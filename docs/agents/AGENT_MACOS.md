@@ -38,7 +38,7 @@ dist/                готовые артефакты
 
 ## 2. Цель
 
-1. Собрать `dist/Chat Hub.app` и `dist/chathub-1.3.5-macos-arm64.dmg`.
+1. Собрать `dist/Chat Hub.app` и `dist/chathub-1.3.6-macos-arm64.dmg`.
 2. Реализовать/собрать `Chat Hub Setup.app` (Qt-мастер).
 3. Встроить `docs/guides/MACOS.md`:
    - в установщик (кнопка «Справка»);
@@ -87,7 +87,7 @@ bash installers/macos/build_macos.command
 
 ```
 dist/Chat Hub.app
-dist/chathub-1.3.5-macos-arm64.dmg
+dist/chathub-1.3.6-macos-arm64.dmg
 ```
 
 Скрипт сам ставит Python/PyQt6/PyInstaller в `.venv-macos`, генерирует
@@ -106,7 +106,7 @@ dist/chathub-1.3.5-macos-arm64.dmg
 В 1.3.0 мастер реализован по `docs/INSTALLER_MACOS.md`
 (`installer_macos.py` + `installer_gui.py` + `setup.spec`), в 1.3.1
 пересобран с проверкой кодеков H.264/AAC (15.12.2026). В 1.3.6 нужно
-пересобрать и проверить обновление 1.3.4 → 1.3.5. При повторной сборке
+пересобрать и проверить обновление 1.3.5 → 1.3.6. При повторной сборке
 проверьте:
 
 - `installers/macos/installer_macos.py` — ядро;
@@ -142,7 +142,7 @@ CHATHUB_DATA_DIR="$DIR/data" \
 
 ## 7.1. Автообновление
 
-В 1.3.1 добавлено автообновление (`src/updater.py`): пункт «Система → Проверить обновления…», автопроверка GitHub Releases `wellpopoff/ChatHub`, подтверждение пользователя, SHA-256, helper в `app.py`. Убедитесь, что `updater` включён в `.app` (PyInstaller hidden import/анализ), и проверьте пункт меню. В 1.3.5 проверьте обновление 1.3.4 → 1.3.5 через GitHub Release. Подробно — `docs/UPDATER.md`.
+В 1.3.1 добавлено автообновление (`src/updater.py`): пункт «Система → Проверить обновления…», автопроверка GitHub Releases `wellpopoff/ChatHub`, подтверждение пользователя, SHA-256, helper в `app.py`. Убедитесь, что `updater` включён в `.app` (PyInstaller hidden import/анализ), и проверьте пункт меню. В 1.3.6 проверьте обновление 1.3.5 → 1.3.6 через GitHub Release. Подробно — `docs/UPDATER.md`.
 
 В 1.3.5 добавлена автозагрузка (`src/autostart.py`): пункт «Система → Запуск вместе с системой», `LaunchAgent` `ru.chathub.desktop.autostart.plist` в `~/Library/LaunchAgents`. Убедитесь, что `autostart` включён в hidden imports PyInstaller, и проверьте удаление plist при `--uninstall`.
 
@@ -154,9 +154,9 @@ CHATHUB_DATA_DIR="$DIR/data" \
 codesign --force --deep --options runtime --timestamp \
   --sign "Developer ID Application: ..." "dist/Chat Hub.app"
 
-xcrun notarytool submit "dist/chathub-1.3.5-macos-arm64.dmg" \
+xcrun notarytool submit "dist/chathub-1.3.6-macos-arm64.dmg" \
   --apple-id ... --team-id ... --password ... --wait
-xcrun stapler staple "dist/chathub-1.3.5-macos-arm64.dmg"
+xcrun stapler staple "dist/chathub-1.3.6-macos-arm64.dmg"
 xcrun stapler staple "dist/Chat Hub.app"
 spctl --assess --type execute --verbose "dist/Chat Hub.app"
 ```

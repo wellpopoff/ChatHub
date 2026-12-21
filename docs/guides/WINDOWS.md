@@ -1,6 +1,6 @@
 # Chat Hub для Windows — руководство по программе
 
-Версия: 1.3.5. Требуется 64-битная Windows 10/11.
+Версия: 1.3.6. Требуется 64-битная Windows 10/11.
 
 ## 1. Что такое Chat Hub
 
@@ -21,7 +21,7 @@ Chat Hub открывает официальные веб-версии **Янд�
 
 ### Portable-пакет
 
-1. Распакуйте `chathub-1.3.5-windows.zip` в папку без ограничений
+1. Распакуйте `chathub-1.3.6-windows.zip` в папку без ограничений
    (например, `C:\Users\Имя\ChatHub`).
 2. Запустите `setup_windows.bat`.
 3. Дождитесь **«Setup finished successfully!»**.
@@ -33,8 +33,8 @@ Python 3.12, PyQt6/QtWebEngine и кодеки H.264/AAC уже внутри. С
 
 ### Графический установщик
 
-`chathub-<версия>-windows-installer.exe` (в 1.3.5 —
-`chathub-1.3.5-windows-installer.exe`) собирается вместе с релизом и тоже
+`chathub-<версия>-windows-installer.exe` (в 1.3.6 —
+`chathub-1.3.6-windows-installer.exe`) собирается вместе с релизом и тоже
 полностью офлайн:
 
 1. Запустите установщик (SmartScreen без подписи попросит подтверждение).

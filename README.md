@@ -97,15 +97,15 @@
 | Файл | Платформа | Как установить |
 |---|---|---|
 | `chathub-1.3.6-linux-installer.run` | Linux | `chmod +x` и запустить; мастер установит зависимости и предложит режим |
-| `chathub-1.3.5-windows-installer.exe` | Windows x64 | Запустить мастер: интеграция в систему или portable. Полностью офлайн — Python/PyQt6/кодеки внутри |
-| `chathub-1.3.5-windows.zip` | Windows x64 | Распаковать и запустить `setup_windows.bat` (portable, без скачивания зависимостей) |
-| `chathub-1.3.5-macos-arm64.dmg` | macOS Apple Silicon | Сборка 1.3.5: открыть DMG, перетащить **Chat Hub** в Applications или запустить **Chat Hub Setup** (интеграция/portable) |
+| `chathub-1.3.6-windows-installer.exe` | Windows x64 | Запустить мастер: интеграция в систему или portable. Полностью офлайн — Python/PyQt6/кодеки внутри |
+| `chathub-1.3.6-windows.zip` | Windows x64 | Распаковать и запустить `setup_windows.bat` (portable, без скачивания зависимостей) |
+| `chathub-1.3.5-macos-arm64.dmg` | macOS Apple Silicon | Сборка 1.3.5 (1.3.6 для macOS готовится на Apple Silicon): открыть DMG, перетащить **Chat Hub** в Applications или запустить **Chat Hub Setup** (интеграция/portable) |
 
 Рядом с файлами публикуются контрольные суммы `.sha256`.
 
-> В релизе `v1.3.6` опубликованы Linux-артефакты 1.3.6; Windows- и
-> macOS-сборки 1.3.6 пересобираются на целевых ОС (в `v1.3.5` доступны
-> сборки 1.3.5).
+> В релизе `v1.3.6` опубликованы Linux- и Windows-артефакты 1.3.6;
+> macOS-сборка 1.3.6 готовится на Apple Silicon (в `v1.3.5` доступна
+> сборка 1.3.5).
 
 Windows-установщик и portable ZIP **не требуют интернета при установке**:
 внутри уже лежат Python 3.12 embeddable, PyQt6/QtWebEngine 6.7.2 и патч

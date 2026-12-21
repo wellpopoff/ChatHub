@@ -11,10 +11,12 @@
 - Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
 - Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v1.3.6`
   (Latest, 20.12.2026).
-- В Release `v1.3.6` опубликованы Linux-артефакты 1.3.6:
-  `chathub-1.3.6-linux-installer.run` (+ `.sha256`) и
-  `chathub-1.3.6-linux-ffmpeg.tar.gz` (+ `.sha256`). Windows- и
-  macOS-сборки 1.3.6 нужно пересобрать на целевых ОС и добавить в релиз.
+- В Release `v1.3.6` опубликованы Linux- и Windows-артефакты 1.3.6:
+  `chathub-1.3.6-linux-installer.run` (+ `.sha256`),
+  `chathub-1.3.6-linux-ffmpeg.tar.gz` (+ `.sha256`),
+  `chathub-1.3.6-windows-installer.exe` (+ `.sha256`) и
+  `chathub-1.3.6-windows.zip` (+ `.sha256`). macOS-сборка 1.3.6 готовится
+  на Apple Silicon и будет добавлена в релиз после сборки.
 - В Release `v1.3.5` загружены артефакты 1.3.5 для Linux, Windows и macOS
   (включая `chathub-1.3.5-macos-arm64.dmg` и `.sha256`), архив ffmpeg и патчи
   кодеков. Для совместимости со старыми апдейтерами macOS (<= 1.3.5)
@@ -27,11 +29,11 @@
 |---|---|---|
 | `src/`, `docs/`, `assets/`, `installers/` (скрипты и README) | да | — |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | да | — |
-| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.5` |
+| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.6` (Linux/Windows), `v1.3.5` (macOS) |
 | `build/`, `build_macos.log`, `.venv*`, `__pycache__/` | нет | не публиковать |
 | `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ) | нет | Release `v1.3.5` |
 | `installers/windows/codecs/qt672-codecs.zip` (88 МБ) | нет | Release `v1.3.5` |
-| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.5-linux-ffmpeg.tar.gz` в Release `v1.3.5` |
+| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.6-linux-ffmpeg.tar.gz` в Release `v1.3.6` |
 
 В репозитории остаются README кодеков и исходный код; при чистом клоне
 бинарные ассеты нужно скачать из Release и положить на место (см. ниже).
@@ -88,8 +90,25 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
      --notes-file docs/releases/1.3.6.md
    ```
 
-3. Windows- и macOS-сборки 1.3.6 добавьте в релиз после пересборки на целевых ОС
-   (аналогично разделу `v1.3.5` ниже).
+3. Windows-сборки 1.3.6 собраны 21.12.2026 и добавлены в релиз:
+
+   ```bat
+   installers\windows\build_windows_package.bat
+   installers\windows\build_windows_installer.bat
+   ```
+
+   ```bash
+   gh release upload v1.3.6 \
+     "dist/chathub-1.3.6-windows-installer.exe" \
+     "dist/chathub-1.3.6-windows-installer.exe.sha256" \
+     "dist/chathub-1.3.6-windows.zip" \
+     "dist/chathub-1.3.6-windows.zip.sha256" \
+     --clobber
+   ```
+
+   macOS-сборку 1.3.6 (Apple Silicon) добавьте в релиз после сборки:
+   `chathub-1.3.6-macos-arm64.dmg` (+ `.sha256`), задание —
+   `docs/agents/AGENT_MACOS.md`.
 
 ## Создание релиза `v1.3.5`
 
