@@ -11,14 +11,15 @@
 - Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
 - Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v1.3.6`,
   `v1.3.7` (Latest, 21.12.2026).
-- В Release `v1.3.7` опубликованы Linux- и macOS-артефакты 1.3.7:
+- В Release `v1.3.7` опубликованы Linux-, macOS- и Windows-артефакты 1.3.7:
   `chathub-1.3.7-linux-installer.run` (+ `.sha256`),
   `chathub-1.3.7-linux-ffmpeg.tar.gz` (+ `.sha256`),
   `chathub-1.3.7-macos-arm64.dmg` (+ `.sha256`) и legacy-алиас
-  `ChatHub-macOS-arm64.dmg` (+ `.sha256`) для старых macOS-апдейтеров.
-  macOS-сборка собрана и опубликована 21.12.2026. Windows-сборку 1.3.7
-  нужно пересобрать на Windows и добавить в релиз (сборки 1.3.6 доступны в
-  `v1.3.6`).
+  `ChatHub-macOS-arm64.dmg` (+ `.sha256`) для старых macOS-апдейтеров,
+  `chathub-1.3.7-windows-installer.exe` (+ `.sha256`) и
+  `chathub-1.3.7-windows.zip` (+ `.sha256`). Windows-сборка собрана и
+  опубликована 21.12.2026 и включает исправления 1.3.6/1.3.7 и обновлённый
+  `updater.py`.
 - В Release `v1.3.6` опубликованы Linux-, Windows- и macOS-артефакты 1.3.6:
   `chathub-1.3.6-linux-installer.run` (+ `.sha256`),
   `chathub-1.3.6-linux-ffmpeg.tar.gz` (+ `.sha256`),
@@ -39,11 +40,11 @@
 |---|---|---|
 | `src/`, `docs/`, `assets/`, `installers/` (скрипты и README) | да | — |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | да | — |
-| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.7` (Linux/macOS), `v1.3.6` (Windows) |
+| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.7` (Linux/Windows/macOS) |
 | `build/`, `build_macos.log`, `.venv*`, `__pycache__/` | нет | не публиковать |
 | `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ) | нет | Release `v1.3.5` |
 | `installers/windows/codecs/qt672-codecs.zip` (88 МБ) | нет | Release `v1.3.5` |
-| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.6-linux-ffmpeg.tar.gz` в Release `v1.3.6` |
+| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.7-linux-ffmpeg.tar.gz` в Release `v1.3.7` |
 
 В репозитории остаются README кодеков и исходный код; при чистом клоне
 бинарные ассеты нужно скачать из Release и положить на место (см. ниже).
@@ -114,7 +115,23 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
    ```
 
    Legacy-алиас `ChatHub-macOS-arm64.dmg` нужен старым апдейтерам macOS
-   (<= 1.3.5). Windows-сборки 1.3.7 добавляются на Windows.
+   (<= 1.3.5).
+
+4. Windows-сборки 1.3.7 собраны 21.12.2026 и добавлены в релиз:
+
+   ```bat
+   installers\windows\build_windows_package.bat
+   installers\windows\build_windows_installer.bat
+   ```
+
+   ```bash
+   gh release upload v1.3.7 \
+     "dist/chathub-1.3.7-windows-installer.exe" \
+     "dist/chathub-1.3.7-windows-installer.exe.sha256" \
+     "dist/chathub-1.3.7-windows.zip" \
+     "dist/chathub-1.3.7-windows.zip.sha256" \
+     --clobber
+   ```
 
 ## Создание релиза `v1.3.6`
 
@@ -272,6 +289,8 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 | `chathub-1.3.7-linux-ffmpeg.tar.gz` | `b55bef2e8510fa15ad0aa00036bdd510c4c768cb599f473d42b4fdcc913fc5cf` |
 | `chathub-1.3.7-macos-arm64.dmg` | `1877791311e32f782f5e6d6a5237c8e6bafdc16a96347318480dd6d24beb2621` |
 | `ChatHub-macOS-arm64.dmg` (legacy-алиас) | `1877791311e32f782f5e6d6a5237c8e6bafdc16a96347318480dd6d24beb2621` |
+| `chathub-1.3.7-windows-installer.exe` | `5e45e73142c86b2bd8cb27e8734219a7f390022ac817ffa4da259fb954fdbf4b` |
+| `chathub-1.3.7-windows.zip` | `032b0de1a6e11d38b6c06f8d86e0c5a6b2604da588d7273b2ed1ab5eba53e0dc` |
 
 ## SHA-256 артефактов 1.3.6
 

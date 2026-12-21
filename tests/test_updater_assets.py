@@ -199,6 +199,116 @@ class UpdaterCheckTests(unittest.TestCase):
         self.assertEqual(old_pattern_match, ["ChatHub-macOS-arm64.dmg"])
 
 
+    def test_latest_asset_newer_does_not_fetch_release_list(self):
+        release = _release(
+            "v1.3.7",
+            ["chathub-1.3.7-windows-installer.exe"],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "VERSION").write_text("1.3.6\n", encoding="utf-8")
+            with mock.patch.object(
+                updater, "fetch_latest_release", return_value=release
+            ), mock.patch.object(
+                updater,
+                "fetch_releases",
+                side_effect=AssertionError("fetch_releases must not be called"),
+            ), mock.patch.object(
+                updater, "resolve_sha256", return_value="c" * 64
+            ):
+                info = updater.check_for_update(tmp, platform_name="windows")
+        self.assertIsNotNone(info)
+        self.assertEqual(info.version, "1.3.7")
+
+    def test_windows_falls_back_to_previous_release_with_asset(self):
+        latest = _release(
+            "v1.3.7",
+            [
+                "chathub-1.3.7-linux-installer.run",
+                "chathub-1.3.7-macos-arm64.dmg",
+            ],
+        )
+        older = _release(
+            "v1.3.6",
+            ["chathub-1.3.6-windows-installer.exe"],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "VERSION").write_text("1.3.5\n", encoding="utf-8")
+            with mock.patch.object(
+                updater, "fetch_latest_release", return_value=latest
+            ), mock.patch.object(
+                updater, "fetch_releases", return_value=[latest, older]
+            ), mock.patch.object(
+                updater, "resolve_sha256", return_value="d" * 64
+            ):
+                info = updater.check_for_update(tmp, platform_name="windows")
+        self.assertIsNotNone(info)
+        self.assertEqual(info.version, "1.3.6")
+        self.assertEqual(info.asset_name, "chathub-1.3.6-windows-installer.exe")
+
+    def test_windows_up_to_date_when_latest_lacks_asset(self):
+        latest = _release(
+            "v1.3.7",
+            ["chathub-1.3.7-linux-installer.run"],
+        )
+        current_release = _release(
+            "v1.3.6",
+            ["chathub-1.3.6-windows-installer.exe"],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "VERSION").write_text("1.3.6\n", encoding="utf-8")
+            with mock.patch.object(
+                updater, "fetch_latest_release", return_value=latest
+            ), mock.patch.object(
+                updater,
+                "fetch_releases",
+                return_value=[latest, current_release],
+            ):
+                info = updater.check_for_update(tmp, platform_name="windows")
+        self.assertIsNone(info)
+
+    def test_latest_without_asset_and_no_older_returns_none(self):
+        latest = _release(
+            "v1.3.7",
+            ["chathub-1.3.7-linux-installer.run"],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "VERSION").write_text("1.3.4\n", encoding="utf-8")
+            with mock.patch.object(
+                updater, "fetch_latest_release", return_value=latest
+            ), mock.patch.object(
+                updater, "fetch_releases", return_value=[latest]
+            ):
+                info = updater.check_for_update(tmp, platform_name="windows")
+        self.assertIsNone(info)
+
+    def test_fallback_skips_prerelease_and_picks_newest_asset(self):
+        latest = _release(
+            "v1.3.7",
+            ["chathub-1.3.7-linux-installer.run"],
+        )
+        pre = _release(
+            "v1.3.8-beta",
+            ["chathub-1.3.8-beta-windows-installer.exe"],
+        )
+        pre["prerelease"] = True
+        older = _release(
+            "v1.3.6",
+            ["chathub-1.3.6-windows-installer.exe"],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "VERSION").write_text("1.3.5\n", encoding="utf-8")
+            with mock.patch.object(
+                updater, "fetch_latest_release", return_value=latest
+            ), mock.patch.object(
+                updater, "fetch_releases", return_value=[pre, latest, older]
+            ), mock.patch.object(
+                updater, "resolve_sha256", return_value="e" * 64
+            ):
+                info = updater.check_for_update(tmp, platform_name="windows")
+        self.assertIsNotNone(info)
+        self.assertEqual(info.version, "1.3.6")
+
+
 class UpdaterVersionTests(unittest.TestCase):
     def test_read_version_macos_bundle(self):
         with tempfile.TemporaryDirectory() as tmp:

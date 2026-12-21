@@ -158,7 +158,7 @@ installers\windows\build_windows_installer.bat
 2. Подпишите `ChatHub.exe`, `chathub-<версия>-windows-installer.exe`:
    ```bat
    signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
-     /a "dist\chathub-1.3.6-windows-installer.exe"
+     /a "dist\chathub-1.3.7-windows-installer.exe"
    ```
 3. Проверьте подпись: `signtool verify /pa /v`.
 4. EV-сертификат даёт репутацию SmartScreen быстрее; OV — со временем.
@@ -187,11 +187,11 @@ installers\windows\build_windows_installer.bat
 - Ярлыки и uninstall — через PowerShell/реестр.
 - Подпись обязательна для распространения.
 
-## 12. Фактическая реализация (1.3.0–1.3.6)
+## 12. Фактическая реализация (1.3.0–1.3.7)
 
-Реализовано в 1.3.0 и проверено на Windows 11 x64; в 1.3.6 установщик
+Реализовано в 1.3.0 и проверено на Windows 11 x64; в 1.3.7 установщик
 пересобран 21.12.2026 с офлайн-`runtime.zip`, версионированным именем
-`chathub-1.3.6-windows-installer.exe` и обновлёнными исходниками:
+`chathub-1.3.7-windows-installer.exe` и обновлёнными исходниками:
 
 - `installer_windows.py` — ядро и CLI:
   - `run_checks()`, `install_dependencies()`, `perform_install()`,

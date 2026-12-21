@@ -68,7 +68,7 @@ ChatHub — Linux-приложение (KDE Plasma 6) для работы с в�
 публикуются в GitHub Releases (см. `docs/GITHUB_RELEASE.md`). Репозиторий
 опубликован: <https://github.com/wellpopoff/ChatHub>, remote `origin`, ветка
 `main`; сайт проекта — <https://wellpopoff.github.io/ChatHub/>. Последний
-релиз — `v1.3.7` (Linux и macOS 1.3.7; Windows 1.3.6 в `v1.3.6`; для старых
+релиз — `v1.3.7` (Linux, Windows и macOS 1.3.7; для старых
 macOS-апдейтеров в релизе есть legacy-алиас `ChatHub-macOS-arm64.dmg`).
 
 ## Важные архитектурные решения
@@ -238,19 +238,20 @@ installers\windows\build_windows_installer.bat
 ```
 
 Результат: `dist\chathub-<версия>-windows-installer.exe` и
-`dist\chathub-<версия>-windows.zip` (+ `.sha256`). В 1.3.6 это
-`chathub-1.3.6-windows-installer.exe` и `chathub-1.3.6-windows.zip`. На
+`dist\chathub-<версия>-windows.zip` (+ `.sha256`). В 1.3.7 это
+`chathub-1.3.7-windows-installer.exe` и `chathub-1.3.7-windows.zip`. На
 целевом ПК: распаковать ZIP и запустить `setup_windows.bat` (распакует
 встроенный `runtime.zip` в `runtime\`, интернет не нужен) либо запустить
-`chathub-1.3.6-windows-installer.exe` (офлайн-режимы «интеграция»/«portable»,
+`chathub-1.3.7-windows-installer.exe` (офлайн-режимы «интеграция»/«portable»,
 встроенная «Справка»). Системный Python на целевом ПК не нужен.
 
-В 1.3.6 Windows-сборки собраны с кодек-патчем H.264/AAC
+В 1.3.7 Windows-сборки собраны с кодек-патчем H.264/AAC
 (`installers/windows/codecs/qt672-codecs.zip`, Qt 6.7.2 Fsu0413;
-PyQt6 зафиксирован на 6.7.1/Qt 6.7.2) и опубликованы в Release `v1.3.6`.
-Проверено: установка через `chathub-1.3.6-windows-installer.exe` (имя с
+PyQt6 зафиксирован на 6.7.1/Qt 6.7.2) и опубликованы в Release `v1.3.7`.
+Проверено: установка через `chathub-1.3.7-windows-installer.exe` (имя с
 версией) и `setup_windows.bat`, офлайн-установка без сети, `--codec-check` → 0,
-реальный MP4 H.264+AAC играет.
+реальный MP4 H.264+AAC играет. `updater.py` в 1.3.7 ищет ближайший релиз с
+asset для текущей ОС, если в Latest его нет.
   На Windows GPU-ускорение и hardware video decode включены (disable-gpu —
   только Linux), чтобы видео в чатах не тормозило.
 

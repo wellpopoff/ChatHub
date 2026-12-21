@@ -137,15 +137,18 @@ def read_local_version() -> str:
     return "unknown"
 
 
-def fetch_latest_release(repo: str | None = None, timeout: float = REQUEST_TIMEOUT) -> dict:
+def _repo_slug(repo: str | None) -> str:
     repo = (repo or os.environ.get("CHATHUB_GITHUB_REPO") or DEFAULT_REPO).strip()
     if not repo or "/" not in repo:
         raise UpdateError("Не указан репозиторий GitHub (owner/repo).")
-    url = f"{api_base()}/repos/{repo}/releases/latest"
+    return repo
+
+
+def _fetch_github_json(url: str, repo: str, timeout: float):
     request = urllib.request.Request(url, headers=_headers())
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+            return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             raise UpdateError(
@@ -161,11 +164,31 @@ def fetch_latest_release(repo: str | None = None, timeout: float = REQUEST_TIMEO
         raise UpdateError(f"Нет соединения с GitHub: {exc.reason}") from exc
     except Exception as exc:  # noqa: BLE001
         raise UpdateError(f"Не удалось проверить обновления: {exc}") from exc
+
+
+def fetch_latest_release(repo: str | None = None, timeout: float = REQUEST_TIMEOUT) -> dict:
+    repo = _repo_slug(repo)
+    url = f"{api_base()}/repos/{repo}/releases/latest"
+    payload = _fetch_github_json(url, repo, timeout)
     if not isinstance(payload, dict):
         raise UpdateError("Некорректный ответ GitHub API.")
     if payload.get("draft") or payload.get("prerelease"):
         raise UpdateError("Последний релиз не является стабильным.")
     return payload
+
+
+def fetch_releases(
+    repo: str | None = None,
+    timeout: float = REQUEST_TIMEOUT,
+    per_page: int = 30,
+) -> list[dict]:
+    """Список релизов от новых к старым (для поиска сборки под платформу)."""
+    repo = _repo_slug(repo)
+    url = f"{api_base()}/repos/{repo}/releases?per_page={max(1, int(per_page))}"
+    payload = _fetch_github_json(url, repo, timeout)
+    if not isinstance(payload, list):
+        raise UpdateError("Некорректный ответ GitHub API.")
+    return [item for item in payload if isinstance(item, dict)]
 
 
 def _normalize_version(tag: str) -> str:
@@ -256,23 +279,12 @@ def resolve_sha256(release: dict, asset: dict, timeout: float = REQUEST_TIMEOUT)
         return ""
 
 
-def check_for_update(
-    app_dir,
-    repo: str | None = None,
-    timeout: float = REQUEST_TIMEOUT,
-    platform_name: str | None = None,
-) -> UpdateInfo | None:
-    """Возвращает информацию об обновлении или None, если версия актуальна."""
-    current = read_version(app_dir)
-    release = fetch_latest_release(repo, timeout)
-    latest = _normalize_version(release.get("tag_name", ""))
-    if not is_newer(latest, current):
-        return None
-    asset = select_asset(release, platform_name)
-    if asset is None:
-        raise UpdateError(
-            "В последнем релизе нет файла для этой операционной системы."
-        )
+def _build_update_info(
+    release: dict,
+    asset: dict,
+    timeout: float,
+) -> UpdateInfo:
+    version = _normalize_version(release.get("tag_name", ""))
     url = asset.get("browser_download_url") or asset.get("url") or ""
     if not url:
         raise UpdateError("У файла обновления нет ссылки для скачивания.")
@@ -283,8 +295,8 @@ def check_for_update(
             "Установка остановлена."
         )
     return UpdateInfo(
-        version=latest,
-        tag=str(release.get("tag_name") or latest),
+        version=version,
+        tag=str(release.get("tag_name") or version),
         notes=str(release.get("body") or "").strip(),
         published=str(release.get("published_at") or ""),
         asset_name=str(asset.get("name") or ""),
@@ -295,6 +307,47 @@ def check_for_update(
         prerelease=bool(release.get("prerelease")),
         release=release,
     )
+
+
+def check_for_update(
+    app_dir,
+    repo: str | None = None,
+    timeout: float = REQUEST_TIMEOUT,
+    platform_name: str | None = None,
+) -> UpdateInfo | None:
+    """Возвращает информацию об обновлении или None, если версия актуальна.
+
+    Если в самом свежем релизе нет сборки для текущей ОС (например, релиз
+    вышел только для Linux/macOS), ищем ближайший более новый релиз, в
+    котором есть подходящий файл. Если такого нет — обновлений для этой ОС
+    нет, ошибку не показываем.
+    """
+    current = read_version(app_dir)
+    platform = platform_name or platform_key()
+    release = fetch_latest_release(repo, timeout)
+    latest = _normalize_version(release.get("tag_name", ""))
+    if not is_newer(latest, current):
+        return None
+    asset = select_asset(release, platform)
+    if asset is not None:
+        return _build_update_info(release, asset, timeout)
+
+    candidates = []
+    for candidate in fetch_releases(repo, timeout):
+        if candidate.get("draft") or candidate.get("prerelease"):
+            continue
+        version = _normalize_version(candidate.get("tag_name", ""))
+        if not is_newer(version, current):
+            continue
+        candidate_asset = select_asset(candidate, platform)
+        if candidate_asset is None:
+            continue
+        candidates.append((parse_version(version), candidate, candidate_asset))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    _parsed, chosen_release, chosen_asset = candidates[0]
+    return _build_update_info(chosen_release, chosen_asset, timeout)
 
 
 def download_asset(
