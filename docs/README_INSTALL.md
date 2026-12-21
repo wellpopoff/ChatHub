@@ -37,8 +37,8 @@ python3 -c "from PySide6.QtWebEngineCore import QWebEngineDesktopMediaRequest; p
 Самодостаточный установщик с мастером на Qt:
 
 ```bash
-chmod +x chathub-1.3.6-linux-installer.run
-./chathub-1.3.6-linux-installer.run
+chmod +x chathub-1.3.7-linux-installer.run
+./chathub-1.3.7-linux-installer.run
 ```
 
 Мастер:
@@ -58,10 +58,10 @@ chmod +x chathub-1.3.6-linux-installer.run
 Текстовые режимы того же установщика:
 
 ```bash
-./chathub-1.3.6-linux-installer.run --check
-./chathub-1.3.6-linux-installer.run --text
-./chathub-1.3.6-linux-installer.run --auto --dir ~/.local/share/ChatHub
-./chathub-1.3.6-linux-installer.run --auto --portable --dir ~/ChatHub
+./chathub-1.3.7-linux-installer.run --check
+./chathub-1.3.7-linux-installer.run --text
+./chathub-1.3.7-linux-installer.run --auto --dir ~/.local/share/ChatHub
+./chathub-1.3.7-linux-installer.run --auto --portable --dir ~/ChatHub
 ```
 
 ## Режимы установки
@@ -81,15 +81,15 @@ chmod +x chathub-1.3.6-linux-installer.run
 ## Установка из tar-пакета (если он есть)
 
 В GitHub Releases публикуется self-extracting установщик
-`chathub-1.3.6-linux-installer.run` (см. раздел выше). Обычный tar-пакет
-`chathub-1.3.6-linux.tar.gz` создаётся локально командой
+`chathub-1.3.7-linux-installer.run` (см. раздел выше). Обычный tar-пакет
+`chathub-1.3.7-linux.tar.gz` создаётся локально командой
 `bash installers/linux/build_linux_package.sh`; если он у вас есть,
 `install_linux.sh` лежит в корне распакованного каталога. В репозитории
 исходников тот же скрипт находится в `installers/linux/install_linux.sh`.
 
 ```bash
-tar -xzf chathub-1.3.6-linux.tar.gz
-cd chathub-1.3.6-linux
+tar -xzf chathub-1.3.7-linux.tar.gz
+cd chathub-1.3.7-linux
 bash install_linux.sh
 ```
 
@@ -129,15 +129,15 @@ bash install_linux.sh --no-deps
 `install_linux.sh`:
 
 ```bash
-tar -xzf chathub-1.3.6-linux.tar.gz
-cd chathub-1.3.6-linux
+tar -xzf chathub-1.3.7-linux.tar.gz
+cd chathub-1.3.7-linux
 bash install_linux.sh
 ```
 
 Или одной командой из уже установленного Chat Hub для tar-пакета:
 
 ```bash
-bash ~/.local/share/ChatHub/update_linux.sh chathub-1.3.6-linux.tar.gz
+bash ~/.local/share/ChatHub/update_linux.sh chathub-1.3.7-linux.tar.gz
 ```
 
 Обновление заменяет программные файлы и при необходимости пересоздаёт
@@ -250,7 +250,7 @@ dist/chathub-<версия>-linux-installer.run.sha256
 
 ```bash
 cd dist
-sha256sum -c chathub-1.3.6-linux.tar.gz.sha256
+sha256sum -c chathub-1.3.7-linux.tar.gz.sha256
 ```
 
 ## Замечания

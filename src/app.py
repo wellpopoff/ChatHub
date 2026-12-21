@@ -2196,6 +2196,7 @@ class ChatHubApp(QMainWindow):
             "#!/bin/bash\n"
             f"while kill -0 {os.getpid()} 2>/dev/null; do sleep 1; done\n"
             f"{cmd_line} >> {shlex.quote(log)} 2>&1\n"
+            f"rm -rf {shlex.quote(str(temp_dir))}\n"
             f"exec {shlex.quote(os.path.join(app_dir, 'run_linux.sh'))}\n",
             encoding="utf-8",
         )
