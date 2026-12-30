@@ -35,10 +35,11 @@
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
   Releases.
-- В Release `v1.3.10` (Latest, 30.12.2026) опубликованы Windows-артефакты 1.3.10
-  (исправление консольного окна после автообновления, иконка `icon-26`, новые
-  скриншоты): `chathub-1.3.10-windows-installer.exe`, `.sha256`,
-  `chathub-1.3.10-windows.zip`, `.sha256`. Linux 1.3.8 — в `v1.3.8`, macOS 1.3.7 — в `v1.3.7`.
+- В Release `v1.3.10` (Latest, 30.12.2026) опубликованы Windows- и macOS-артефакты
+  1.3.10 (исправление консольного окна после автообновления, иконка `icon-26`,
+  новые скриншоты): `chathub-1.3.10-windows-installer.exe`, `.sha256`,
+  `chathub-1.3.10-windows.zip`, `.sha256`, `chathub-1.3.10-macos-arm64.dmg`,
+  `.sha256`, legacy-алиас `ChatHub-macOS-arm64.dmg` и `.sha256`. Linux 1.3.8 — в `v1.3.8`.
 - В Release `v1.3.9` (30.12.2026) опубликованы Windows-артефакты 1.3.9 с новой иконкой `icon-26` (`chathub-1.3.9-windows-installer.exe`, `.sha256`,
   `chathub-1.3.9-windows.zip`, `.sha256`). Linux 1.3.8 — в `v1.3.8`, macOS 1.3.7 — в `v1.3.7`.
 - В Release `v1.3.8` (21.12.2026) опубликованы Linux- и Windows-артефакты 1.3.8
@@ -91,12 +92,13 @@
 
 ## macOS
 
-- Статус: **macOS 1.3.7 собрана и опубликована 21.12.2026** в Release
-  `v1.3.7`: `chathub-1.3.7-macos-arm64.dmg` (~339 МБ, SHA-256
-  `1877791311e32f782f5e6d6a5237c8e6bafdc16a96347318480dd6d24beb2621`) и
+- Статус: **macOS 1.3.10 собрана и опубликована 30.12.2026** в Release
+  `v1.3.10`: `chathub-1.3.10-macos-arm64.dmg` (~341 МБ, 357 106 038 байт,
+  SHA-256 `cef6f78745da8c3fbba00cee091b4b0bdfca9d0c58f0319ad1877bd1e730fa1f`) и
   legacy-алиас `ChatHub-macOS-arm64.dmg` для апдейтеров <= 1.3.5. Версия
-  1.3.6 (SHA-256 `8f7fadf3…e144347`) остаётся в Release `v1.3.6`.
-- Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/chathub-1.3.7-macos-arm64.dmg`.
+  1.3.7 (SHA-256 `1877791311…2621`) остаётся в Release `v1.3.7`, 1.3.6 —
+  в `v1.3.6`.
+- Сборка только на Apple Silicon: `bash installers/macos/build_macos.command` → `dist/Chat Hub.app`, `dist/Chat Hub Setup.app` и `dist/chathub-1.3.10-macos-arm64.dmg`.
 - Спецификации PyInstaller: `installers/macos/chathub.spec` (приложение) и `setup.spec` (мастер).
 - Qt-мастер: `installer_macos.py` (ядро/CLI), `installer_gui.py` (QWizard), режимы «интеграция»/«portable», встроенный `GUIDE.md`; payload — `Contents/Resources/payload.zip`.
 - Инструкции: `docs/BUILD_MACOS.md`, `docs/INSTALLER_MACOS.md`; для пользователя — `docs/README_MACOS.md`.
@@ -108,6 +110,18 @@
 - При старте приложение проверяет `CGPreflightScreenCaptureAccess()` и
   запрашивает доступ к записи экрана; в диалоге выбора источника при пустом
   списке есть кнопка «Открыть настройки».
+- **1.3.10 собрана 30.12.2026 на macOS 27.3.1 / arm64** во внешнем venv:
+  `Chat Hub.app`, `Chat Hub Setup.app`, `chathub-1.3.10-macos-arm64.dmg`
+  (357 106 038 байт, SHA-256
+  `cef6f78745da8c3fbba00cee091b4b0bdfca9d0c58f0319ad1877bd1e730fa1f`),
+  подпись «ChatHub Local Signing» валидна, `--codec-check` → все `probably`
+  (код 0), `Chat Hub Setup --check` → 0, GUIDE/README 1.3.10, новая иконка
+  `icon-26` (`chathub.png` 1024×1024, `chathub.icns`), пункт «Открыть папку
+  пользователя», `updater.py` с fallback-выбором релиза. Проверены
+  портативная установка/переустановка поверх read-only `Versions`/удаление,
+  37 юнит-тестов; DMG и legacy-алиас опубликованы в Release `v1.3.10`.
+  `updater.py --check` для 1.3.7 видит 1.3.10 и верный SHA-256, для 1.3.10 —
+  актуальную версию.
 - **1.3.7 собрана 21.12.2026 на macOS 27.3 / arm64** во внешнем venv:
   `Chat Hub.app`, `Chat Hub Setup.app`, `chathub-1.3.7-macos-arm64.dmg`
   (355 936 921 байт, SHA-256
@@ -211,11 +225,11 @@
 ## Открытые задачи
 
 1. **Ubuntu KDE, демонстрация экрана: «нет источников»**. Установщик ставит `xdg-desktop-portal-kde`/`pipewire`; проверить после перезахода в сеанс и сравнить Wayland/X11. Состояние портала попадает в `portal.txt`.
-2. **macOS 1.3.7 опубликована** в Release `v1.3.7` (DMG + legacy-алиас,
-   SHA-256 совпадает; 1.3.6 — в `v1.3.6`). Осталось ручное тестирование на
+2. **macOS 1.3.10 опубликована** в Release `v1.3.10` (DMG + legacy-алиас,
+   SHA-256 совпадает; 1.3.7 — в `v1.3.7`). Осталось ручное тестирование на
    чистой ОС: установка из DMG/мастера в `/Applications` и portable, TCC
    (микрофон/камера/экран), звонок MAX, демонстрация экрана, автообновление
-   1.3.6 → 1.3.7 через UI и воспроизведение реального MP4 H.264/AAC.
+   1.3.7 → 1.3.10 через UI и воспроизведение реального MP4 H.264/AAC.
 3. **Проверить Windows-установщик 1.3.10 на чистой VM без Python** и подписать
    артефакты (Authenticode); на macOS — подпись/notarization при наличии
    Developer ID. Сейчас macOS подписана локальным сертификатом, без
@@ -242,7 +256,7 @@
 - **Qt-установщик для Linux** — 1.3.0. `installer_linux.py` (ядро/CLI), `installer_gui.py` (мастер), `installer_bootstrap.sh`, self-extracting `.run`. Мастер проверяет систему, ставит недостающие пакеты через pkexec, даёт выбрать каталог и режим (интеграция/portable), обновляет с сохранением `UserData`, создаёт профиль. CLI: `--check`, `--auto`, `--text`, `--portable`. Встроенное руководство: `docs/guides/LINUX.md` → `GUIDE.md`.
 - **Встроенные руководства** — `docs/guides/{LINUX,WINDOWS,MACOS}.md`; во всех версиях один пункт «Система → Справка» открывает `GUIDE.md`; установщик Linux/Windows/macOS содержит тот же гайд. Старый краткий `HELP_HTML` удалён.
 - **Кодеки видео** — 1.3.1. Linux: ffmpeg вшит в пакет. Windows и macOS: Qt 6.7.2 Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON` (`installers/windows/codecs/qt672-codecs.zip`, `installers/macos/codecs/qt672-macos-codecs.tar.xz`), `--codec-check` возвращает `h264_aac: probably`.
-- **Версия 1.3.10: консоль после обновления и новые скриншоты** — 30.12.2026. Helper обновления Windows запускает `ChatHub.exe`/`pythonw.exe` напрямую вместо `start_windows.bat` через `start`/`cmd /K`; `start_windows.bat` закрывает окно старого helper-запуска. Скриншоты в `docs/images/screenshots/` пересняты с иконкой `icon-26` в изолированной песочнице с демо-профилями. Windows-сборка 1.3.10 собрана и опубликована в Release v1.3.10.
+- **Версия 1.3.10: консоль после обновления и новые скриншоты** — 30.12.2026. Helper обновления Windows запускает `ChatHub.exe`/`pythonw.exe` напрямую вместо `start_windows.bat` через `start`/`cmd /K`; `start_windows.bat` закрывает окно старого helper-запуска. Скриншоты в `docs/images/screenshots/` пересняты с иконкой `icon-26` в изолированной песочнице с демо-профилями. Windows-сборка 1.3.10 собрана и опубликована в Release v1.3.10; macOS-сборка 1.3.10 собрана и опубликована 30.12.2026 (DMG + legacy-алиас, иконка `icon-26`, «Открыть папку пользователя», fallback в `updater.py`).
 - **Версия 1.3.9: новая иконка приложения** — 30.12.2026. Заменена иконка на набор `icon-26` (`assets/chathub.png` 1024×1024, `assets/chathub.ico` 16–256, иконка сайта и `favicon.ico`); `create_chat_icon()` загружает иконку из комплекта и не перерисовывает файлы при запуске. Windows-сборка 1.3.9 собрана и опубликована в Release v1.3.9; Linux/macOS 1.3.9 — пересобрать на целевых ОС.
 - **Версия 1.3.8: «Открыть папку пользователя»** — 21.12.2026. В меню «Система» добавлен пункт открытия `UserData` в файловом менеджере (Linux/Windows/macOS), обновлены документация и гайды; Linux- и Windows-пакеты 1.3.8 собраны и опубликованы в Release v1.3.8 (macOS 1.3.8 — на Apple Silicon).
 - **Версия 1.3.7: Linux, Windows и macOS** — 21.12.2026. Синхронизированы правки `src/app.py` из 1.3.6 (владение страницей/очистка профиля/`sys.excepthook`), Linux-helper удаляет `temp_dir` обновления; документация и гайды обновлены до 1.3.7; Linux-, Windows- и macOS-пакеты 1.3.7 собраны и опубликованы в Release v1.3.7. `updater.py` ищет ближайший более новый релиз с asset для текущей ОС, если в Latest его нет, и возвращает «актуально», если подходящего релиза нет — устранена ошибка «Не удалось проверить обновления» на Windows при Latest без Windows-сборки; добавлены тесты fallback.
