@@ -190,7 +190,7 @@ installers\windows\build_windows_installer.bat
 ## 12. Фактическая реализация (1.3.0–1.3.9)
 
 Реализовано в 1.3.0 и проверено на Windows 11 x64; в 1.3.9 установщик
-пересобран 21.12.2026 с офлайн-`runtime.zip`, версионированным именем
+пересобран 30.12.2026 с офлайн-`runtime.zip`, версионированным именем
 `chathub-1.3.9-windows-installer.exe` и обновлёнными исходниками:
 
 - `installer_windows.py` — ядро и CLI:

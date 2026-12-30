@@ -3,7 +3,7 @@
 Актуальная версия: **1.3.9** (см. `VERSION`).
 Сборка выполняется на Windows 10/11 x64.
 
-В 1.3.9 оба артефакта собраны 21.12.2026: `chathub-1.3.9-windows.zip` и
+В 1.3.9 оба артефакта собраны 30.12.2026: `chathub-1.3.9-windows.zip` и
 `chathub-1.3.9-windows-installer.exe` (Qt-установщик из
 `installers\windows\installer_windows.py` + `installer_gui.py`). Оба
 полностью офлайн: внутри уже лежат Python 3.12, PyQt6/QtWebEngine 6.7.2 и
