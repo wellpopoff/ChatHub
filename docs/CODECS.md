@@ -75,7 +75,7 @@ CODECS {"h264_aac":"probably","h264":"probably","hevc":"probably","vp9_opus":"pr
 Статус:
 
 - **Linux:** кодеки вшиты и проверены (`installers/linux/ffmpeg/`), архив
-  `chathub-1.3.8-linux-ffmpeg.tar.gz` приложен к Release v1.3.8.
+  `chathub-1.3.10-linux-ffmpeg.tar.gz` приложен к Release v1.3.10.
 - **Windows:** начиная с 1.3.1 сборка использует кодек-патч
   (`installers/windows/codecs/qt672-codecs.zip`, Qt 6.7.2 Fsu0413,
   `-DFEATURE_webengine_proprietary_codecs=ON`; стек PyQt6 6.7.1 / Qt 6.7.2

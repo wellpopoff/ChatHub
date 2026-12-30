@@ -11,15 +11,16 @@
 - Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
 - Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v1.3.6`,
   `v1.3.7`, `v1.3.8`, `v1.3.9`, `v1.3.10` (Latest, 30.12.2026).
-- В Release `v1.3.10` опубликованы Windows- и macOS-артефакты 1.3.10:
+- В Release `v1.3.10` опубликованы Linux-, Windows- и macOS-артефакты 1.3.10:
   исправление консольного окна после автообновления, новая иконка `icon-26`,
   обновлённые скриншоты и «Открыть папку пользователя»:
+  `chathub-1.3.10-linux-installer.run` (+ `.sha256`),
+  `chathub-1.3.10-linux-ffmpeg.tar.gz` (+ `.sha256`),
   `chathub-1.3.10-windows-installer.exe` (+ `.sha256`),
   `chathub-1.3.10-windows.zip` (+ `.sha256`),
   `chathub-1.3.10-macos-arm64.dmg` (+ `.sha256`) и legacy-алиас
   `ChatHub-macOS-arm64.dmg` (+ `.sha256`). macOS-сборка собрана и
-  опубликована 30.12.2026. Linux 1.3.8 — в `v1.3.8`; Linux-сборку 1.3.10
-  нужно пересобрать на Linux.
+  опубликована 30.12.2026, Linux-сборка 1.3.10 — 30.12.2026.
 - В Release `v1.3.9` опубликованы Windows-артефакты 1.3.9 с новой иконкой
   `icon-26`: `chathub-1.3.9-windows-installer.exe` (+ `.sha256`) и
   `chathub-1.3.9-windows.zip` (+ `.sha256`). Linux- и macOS-сборки 1.3.9
@@ -61,11 +62,11 @@
 |---|---|---|
 | `src/`, `docs/`, `assets/`, `installers/` (скрипты и README) | да | — |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | да | — |
-| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.10` (Windows/macOS), `v1.3.8` (Linux) |
+| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.10` (Linux/Windows/macOS) |
 | `build/`, `build_macos.log`, `.venv*`, `__pycache__/` | нет | не публиковать |
 | `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ) | нет | Release `v1.3.5` |
 | `installers/windows/codecs/qt672-codecs.zip` (88 МБ) | нет | Release `v1.3.5` |
-| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.8-linux-ffmpeg.tar.gz` в Release `v1.3.8` |
+| `installers/linux/ffmpeg/*.so*` (~87 МБ) | нет | архив `chathub-1.3.10-linux-ffmpeg.tar.gz` в Release `v1.3.10` |
 
 В репозитории остаются README кодеков и исходный код; при чистом клоне
 бинарные ассеты нужно скачать из Release и положить на место (см. ниже).
@@ -135,7 +136,21 @@ git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK:
    ```
 
    Legacy-алиас `ChatHub-macOS-arm64.dmg` нужен старым апдейтерам macOS
-   (<= 1.3.5). Linux-сборку 1.3.10 нужно пересобрать на Linux.
+   (<= 1.3.5).
+
+4. Linux-сборка 1.3.10 собрана 30.12.2026 и добавлена в релиз:
+
+   ```bash
+   bash installers/linux/build_linux_package.sh
+   tar -czf "dist/chathub-1.3.10-linux-ffmpeg.tar.gz" -C installers/linux ffmpeg
+   (cd dist && for f in *.sha256; do sha256sum -c "$f"; done)
+   gh release upload v1.3.10 \
+     "dist/chathub-1.3.10-linux-installer.run" \
+     "dist/chathub-1.3.10-linux-installer.run.sha256" \
+     "dist/chathub-1.3.10-linux-ffmpeg.tar.gz" \
+     "dist/chathub-1.3.10-linux-ffmpeg.tar.gz.sha256" \
+     --clobber
+   ```
 
 ## Создание релиза `v1.3.9`
 
@@ -404,6 +419,8 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 
 | Артефакт | SHA-256 |
 |---|---|
+| `chathub-1.3.10-linux-installer.run` | `90b69e14f80719109cc281c15e006ff3e1c7600176cc206f0a8f299551d824a6` |
+| `chathub-1.3.10-linux-ffmpeg.tar.gz` | `b55bef2e8510fa15ad0aa00036bdd510c4c768cb599f473d42b4fdcc913fc5cf` |
 | `chathub-1.3.10-windows-installer.exe` | `8d6572b83dc6405c5c024dd60fc795804380acbc6526b7d57bc9b2cd9b2cefdf` |
 | `chathub-1.3.10-windows.zip` | `53714e48373fea6b06e2fe579698c3c088608cef9474fb10a6d08e6de5540826` |
 | `chathub-1.3.10-macos-arm64.dmg` | `cef6f78745da8c3fbba00cee091b4b0bdfca9d0c58f0319ad1877bd1e730fa1f` |

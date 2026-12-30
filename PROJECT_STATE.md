@@ -35,11 +35,13 @@
   (`installers/macos/codecs/*.tar.xz`, `installers/windows/codecs/*.zip`) и
   библиотеки `installers/linux/ffmpeg/*.so*` — они публикуются в GitHub
   Releases.
-- В Release `v1.3.10` (Latest, 30.12.2026) опубликованы Windows- и macOS-артефакты
+- В Release `v1.3.10` (Latest, 30.12.2026) опубликованы Linux-, Windows- и macOS-артефакты
   1.3.10 (исправление консольного окна после автообновления, иконка `icon-26`,
-  новые скриншоты): `chathub-1.3.10-windows-installer.exe`, `.sha256`,
-  `chathub-1.3.10-windows.zip`, `.sha256`, `chathub-1.3.10-macos-arm64.dmg`,
-  `.sha256`, legacy-алиас `ChatHub-macOS-arm64.dmg` и `.sha256`. Linux 1.3.8 — в `v1.3.8`.
+  новые скриншоты): `chathub-1.3.10-linux-installer.run`, `.sha256`,
+  `chathub-1.3.10-linux-ffmpeg.tar.gz`, `.sha256`, `chathub-1.3.10-windows-installer.exe`,
+  `.sha256`, `chathub-1.3.10-windows.zip`, `.sha256`, `chathub-1.3.10-macos-arm64.dmg`,
+  `.sha256`, legacy-алиас `ChatHub-macOS-arm64.dmg` и `.sha256`. Linux-сборка 1.3.10
+  собрана и опубликована 30.12.2026.
 - В Release `v1.3.9` (30.12.2026) опубликованы Windows-артефакты 1.3.9 с новой иконкой `icon-26` (`chathub-1.3.9-windows-installer.exe`, `.sha256`,
   `chathub-1.3.9-windows.zip`, `.sha256`). Linux 1.3.8 — в `v1.3.8`, macOS 1.3.7 — в `v1.3.7`.
 - В Release `v1.3.8` (21.12.2026) опубликованы Linux- и Windows-артефакты 1.3.8
@@ -65,9 +67,9 @@
 
 ## Linux
 
-- Статус: **1.3.8 собрана и опубликована** в Release `v1.3.8` —
-  `chathub-1.3.8-linux-installer.run` и `chathub-1.3.8-linux-ffmpeg.tar.gz`
-  (SHA-256 установщика `b3c239433b5bc46c7a0d9f68fcde32c36bc7883eba298af3a47fe39c6c2112f4`); 1.3.7 — в Release `v1.3.7`
+- Статус: **1.3.10 собрана и опубликована** в Release `v1.3.10` —
+  `chathub-1.3.10-linux-installer.run` и `chathub-1.3.10-linux-ffmpeg.tar.gz`
+  (SHA-256 установщика `90b69e14f80719109cc281c15e006ff3e1c7600176cc206f0a8f299551d824a6`); 1.3.8 — в Release `v1.3.8`
   (SHA-256 установщика `12e9b8a604cdea5ae290e300c46ac08252674f902eb14a1972d046153c8a93a7`); 1.3.6 — в Release `v1.3.6`
   (SHA-256 установщика `89a1652aec47f9949740114016e84bdb5088af410968b85d065857197cb44e7c`). Предыдущая сборка
   1.3.5 — в Release `v1.3.5`.
@@ -256,7 +258,7 @@
 - **Qt-установщик для Linux** — 1.3.0. `installer_linux.py` (ядро/CLI), `installer_gui.py` (мастер), `installer_bootstrap.sh`, self-extracting `.run`. Мастер проверяет систему, ставит недостающие пакеты через pkexec, даёт выбрать каталог и режим (интеграция/portable), обновляет с сохранением `UserData`, создаёт профиль. CLI: `--check`, `--auto`, `--text`, `--portable`. Встроенное руководство: `docs/guides/LINUX.md` → `GUIDE.md`.
 - **Встроенные руководства** — `docs/guides/{LINUX,WINDOWS,MACOS}.md`; во всех версиях один пункт «Система → Справка» открывает `GUIDE.md`; установщик Linux/Windows/macOS содержит тот же гайд. Старый краткий `HELP_HTML` удалён.
 - **Кодеки видео** — 1.3.1. Linux: ffmpeg вшит в пакет. Windows и macOS: Qt 6.7.2 Fsu0413 с `-DFEATURE_webengine_proprietary_codecs=ON` (`installers/windows/codecs/qt672-codecs.zip`, `installers/macos/codecs/qt672-macos-codecs.tar.xz`), `--codec-check` возвращает `h264_aac: probably`.
-- **Версия 1.3.10: консоль после обновления и новые скриншоты** — 30.12.2026. Helper обновления Windows запускает `ChatHub.exe`/`pythonw.exe` напрямую вместо `start_windows.bat` через `start`/`cmd /K`; `start_windows.bat` закрывает окно старого helper-запуска. Скриншоты в `docs/images/screenshots/` пересняты с иконкой `icon-26` в изолированной песочнице с демо-профилями. Windows-сборка 1.3.10 собрана и опубликована в Release v1.3.10; macOS-сборка 1.3.10 собрана и опубликована 30.12.2026 (DMG + legacy-алиас, иконка `icon-26`, «Открыть папку пользователя», fallback в `updater.py`).
+- **Версия 1.3.10: консоль после обновления и новые скриншоты** — 30.12.2026. Helper обновления Windows запускает `ChatHub.exe`/`pythonw.exe` напрямую вместо `start_windows.bat` через `start`/`cmd /K`; `start_windows.bat` закрывает окно старого helper-запуска. Скриншоты в `docs/images/screenshots/` пересняты с иконкой `icon-26` в изолированной песочнице с демо-профилями. Windows-сборка 1.3.10 собрана и опубликована в Release v1.3.10; macOS-сборка 1.3.10 собрана и опубликована 30.12.2026 (DMG + legacy-алиас, иконка `icon-26`, «Открыть папку пользователя», fallback в `updater.py`); Linux-сборка 1.3.10 собрана и опубликована 30.12.2026 (иконка `icon-26`, «Открыть папку пользователя», fallback в `updater.py`).
 - **Версия 1.3.9: новая иконка приложения** — 30.12.2026. Заменена иконка на набор `icon-26` (`assets/chathub.png` 1024×1024, `assets/chathub.ico` 16–256, иконка сайта и `favicon.ico`); `create_chat_icon()` загружает иконку из комплекта и не перерисовывает файлы при запуске. Windows-сборка 1.3.9 собрана и опубликована в Release v1.3.9; Linux/macOS 1.3.9 — пересобрать на целевых ОС.
 - **Версия 1.3.8: «Открыть папку пользователя»** — 21.12.2026. В меню «Система» добавлен пункт открытия `UserData` в файловом менеджере (Linux/Windows/macOS), обновлены документация и гайды; Linux- и Windows-пакеты 1.3.8 собраны и опубликованы в Release v1.3.8 (macOS 1.3.8 — на Apple Silicon).
 - **Версия 1.3.7: Linux, Windows и macOS** — 21.12.2026. Синхронизированы правки `src/app.py` из 1.3.6 (владение страницей/очистка профиля/`sys.excepthook`), Linux-helper удаляет `temp_dir` обновления; документация и гайды обновлены до 1.3.7; Linux-, Windows- и macOS-пакеты 1.3.7 собраны и опубликованы в Release v1.3.7. `updater.py` ищет ближайший более новый релиз с asset для текущей ОС, если в Latest его нет, и возвращает «актуально», если подходящего релиза нет — устранена ошибка «Не удалось проверить обновления» на Windows при Latest без Windows-сборки; добавлены тесты fallback.
