@@ -10,7 +10,12 @@
 - Репозиторий: <https://github.com/wellpopoff/ChatHub> (`origin`, ветка `main`).
 - Сайт проекта: <https://wellpopoff.github.io/ChatHub/>.
 - Опубликованные релизы: `v1.3.1`, `v1.3.3`, `v1.3.4`, `v1.3.5`, `v1.3.6`,
-  `v1.3.7`, `v1.3.8` (Latest, 21.12.2026).
+  `v1.3.7`, `v1.3.8`, `v1.3.9` (Latest, 30.12.2026).
+- В Release `v1.3.9` опубликованы Windows-артефакты 1.3.9 с новой иконкой
+  `icon-26`: `chathub-1.3.9-windows-installer.exe` (+ `.sha256`) и
+  `chathub-1.3.9-windows.zip` (+ `.sha256`). Linux- и macOS-сборки 1.3.9
+  нужно пересобрать на целевых ОС; Linux 1.3.8 — в `v1.3.8`, macOS 1.3.7 —
+  в `v1.3.7`.
 - В Release `v1.3.8` опубликованы Linux- и Windows-артефакты 1.3.8:
   `chathub-1.3.8-linux-installer.run` (+ `.sha256`),
   `chathub-1.3.8-linux-ffmpeg.tar.gz` (+ `.sha256`),
@@ -47,7 +52,7 @@
 |---|---|---|
 | `src/`, `docs/`, `assets/`, `installers/` (скрипты и README) | да | — |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md` | да | — |
-| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.8` (Linux/Windows), `v1.3.7` (macOS) |
+| `dist/` (готовые `.exe`, `.zip`, `.run`, `.dmg`, `.app`, `.sha256`) | нет | Release `v1.3.9` (Windows), `v1.3.8` (Linux), `v1.3.7` (macOS) |
 | `build/`, `build_macos.log`, `.venv*`, `__pycache__/` | нет | не публиковать |
 | `installers/macos/codecs/qt672-macos-codecs.tar.xz` (120 МБ) | нет | Release `v1.3.5` |
 | `installers/windows/codecs/qt672-codecs.zip` (88 МБ) | нет | Release `v1.3.5` |
@@ -85,6 +90,29 @@ git status --short
 git ls-files -z | xargs -0 du -h | sort -h | tail -20
 git ls-files | grep -E '(^dist/|^build/|\.venv|__pycache__|\.log$)' || echo "OK: лишнего нет"
 ```
+
+## Создание релиза `v1.3.9`
+
+1. Соберите Windows-пакеты:
+
+   ```bat
+   installers\windows\build_windows_package.bat
+   installers\windows\build_windows_installer.bat
+   ```
+
+2. Опубликуйте релиз и загрузите Windows-артефакты:
+
+   ```bash
+   gh release create v1.3.9 \
+     "dist/chathub-1.3.9-windows-installer.exe" \
+     "dist/chathub-1.3.9-windows-installer.exe.sha256" \
+     "dist/chathub-1.3.9-windows.zip" \
+     "dist/chathub-1.3.9-windows.zip.sha256" \
+     --title "Chat Hub 1.3.9" \
+     --notes-file docs/releases/1.3.9.md
+   ```
+
+   Linux- и macOS-сборки 1.3.9 добавляются после пересборки на целевых ОС.
 
 ## Создание релиза `v1.3.8`
 
@@ -325,6 +353,13 @@ CHATHUB_MACOS_VENV="$HOME/Library/Caches/chathub-macos-venv" \
 - Не включайте GitHub Actions с секретами, если в них нет необходимости;
   в репозитории достаточно базового workflow проверки синтаксиса
   `.github/workflows/ci.yml`.
+
+## SHA-256 артефактов 1.3.9
+
+| Артефакт | SHA-256 |
+|---|---|
+| `chathub-1.3.9-windows-installer.exe` | `55f70f94ca16fa91b934ec202c5759312a3d9d61b0efc17f15a91d9d2fb5c147` |
+| `chathub-1.3.9-windows.zip` | `d09a2ccd146951a53e624f4f15e5ced4045f7bb2d25aacb962beb846835faab0` |
 
 ## SHA-256 артефактов 1.3.8
 

@@ -121,14 +121,13 @@ else:
         raise
     native_ui = ui_desktop
 
-from PyQt6.QtCore import (QUrl, Qt, QPoint, QEvent, QTimer, QSettings,
+from PyQt6.QtCore import (QUrl, Qt, QEvent, QTimer, QSettings,
                           QEventLoop, qInstallMessageHandler, qVersion)
 from PyQt6.QtWidgets import (QApplication, QMainWindow,
                              QInputDialog, QMessageBox,
                              QSystemTrayIcon, QMenu, QFileDialog,
                              QProgressDialog)
-from PyQt6.QtGui import (QAction, QIcon, QPixmap, QPainter, QColor,
-                         QPolygon, QDesktopServices, QPalette)
+from PyQt6.QtGui import (QAction, QIcon, QDesktopServices, QPalette)
 from PyQt6.QtWebEngineWidgets import QWebEngineView
 from PyQt6.QtWebEngineCore import (QWebEngineProfile, QWebEnginePage, 
                                     QWebEngineScript, QWebEngineDownloadRequest,
@@ -681,44 +680,52 @@ class CustomWebView(QWebEngineView):
         popup_page.urlChanged.connect(on_url_changed)
         return popup
 
-def create_chat_icon(save_dir=None):
-    # Создаем красивую иконку чата (пузырек) высокого разрешения для приложения, панели задач и трея
-    pixmap = QPixmap(128, 128)
-    pixmap.fill(Qt.GlobalColor.transparent)
-    
-    painter = QPainter(pixmap)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    
-    # Рисуем круглую синюю подложку
-    painter.setBrush(QColor(37, 99, 235))
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.drawEllipse(8, 8, 112, 112)
-    
-    # Рисуем белое облачко сообщения
-    painter.setBrush(QColor(255, 255, 255))
-    painter.drawRoundedRect(32, 32, 64, 44, 12, 12)
-    
-    # Рисуем хвостик облачка
-    points = QPolygon([
-        QPoint(40, 76),
-        QPoint(56, 76),
-        QPoint(44, 92)
-    ])
-    painter.drawPolygon(points)
-    
-    painter.end()
-    
-    # Сохраняем файлы иконок на диск, чтобы ярлыки Windows (.ico) и Linux (.png) могли их использовать
-    if save_dir:
-        try:
-            png_path = os.path.join(save_dir, "chathub.png")
-            ico_path = os.path.join(save_dir, "chathub.ico")
-            pixmap.save(png_path, "PNG")
-            pixmap.save(ico_path, "ICO")
-        except Exception:
-            pass
-            
-    return QIcon(pixmap)
+def _app_icon_candidates(app_dir, filename):
+    """Пути, где может лежать иконка приложения (установка, _MEIPASS, исходники)."""
+    dirs = []
+    if app_dir:
+        dirs.append(app_dir)
+    base = getattr(sys, "_MEIPASS", None)
+    if base:
+        dirs.extend([base, os.path.join(base, "assets")])
+    if getattr(sys, "frozen", False):
+        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+        dirs.extend([
+            exe_dir,
+            os.path.join(exe_dir, "assets"),
+            os.path.join(exe_dir, "..", "Resources"),
+            os.path.join(exe_dir, "..", "Frameworks"),
+        ])
+    here = os.path.dirname(os.path.abspath(__file__))
+    dirs.extend([here, os.path.join(os.path.dirname(here), "assets")])
+    seen = set()
+    paths = []
+    for directory in dirs:
+        full = os.path.abspath(directory)
+        if full in seen:
+            continue
+        seen.add(full)
+        paths.append(os.path.join(full, filename))
+    return paths
+
+
+def create_chat_icon(app_dir=None):
+    """Загружает иконку приложения из chathub.ico / chathub.png.
+
+    Иконка не рисуется кодом и не перезаписывает файлы на диске: используются
+    файлы из комплекта поставки (assets/chathub.* или рядом с приложением).
+    """
+    order = ("chathub.ico", "chathub.png") if sys.platform == "win32" else (
+        "chathub.png", "chathub.ico"
+    )
+    for filename in order:
+        for path in _app_icon_candidates(app_dir, filename):
+            if not os.path.isfile(path):
+                continue
+            icon = QIcon(path)
+            if not icon.isNull():
+                return icon
+    return QIcon()
 
 def setup_windows_integration(app_dir):
     """Компилирует ChatHub.exe и создает ярлыки.
@@ -4485,11 +4492,7 @@ if __name__ == "__main__":
             pass
         _SETTINGS_PATH = os.path.join(config_dir, "ChatHub.ini")
 
-    if sys.platform == "darwin":
-        # Не пишем PNG/ICO внутрь .app — это ломает подпись бандла.
-        app_icon = create_chat_icon(save_dir=None)
-    else:
-        app_icon = create_chat_icon(save_dir=app_dir)
+    app_icon = create_chat_icon(app_dir)
     
     # Если запущен режим установки для Windows из setup_windows.bat
     if "--setup-windows" in sys.argv:
