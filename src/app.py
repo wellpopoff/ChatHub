@@ -2219,7 +2219,6 @@ class ChatHubApp(QMainWindow):
         app_dir = os.path.abspath(self.app_dir)
         portable = os.path.exists(os.path.join(app_dir, ".portable"))
         log = os.path.join(app_dir, "update.log")
-        run_bat = os.path.join(app_dir, "start_windows.bat")
         script = temp_dir / "apply_update.bat"
         # Сам bat-файл должен оставаться ASCII: cmd.exe читает его в OEM-кодировке
         # и ломает кириллицу в путях. Пути передаём через переменные окружения
@@ -2231,14 +2230,18 @@ class ChatHubApp(QMainWindow):
             '-Timeout 60 -ErrorAction SilentlyContinue" >nul 2>&1\r\n'
             '"%CHATHUB_UPDATE_ASSET%" --auto --dir "%CHATHUB_UPDATE_DIR%" '
             f'--no-run{portable_arg} >> "%CHATHUB_UPDATE_LOG%" 2>&1\r\n'
-            'start "" "%CHATHUB_UPDATE_RUN%"\r\n',
+            'if exist "%CHATHUB_UPDATE_DIR%\\ChatHub.exe" (\r\n'
+            '  start "" "%CHATHUB_UPDATE_DIR%\\ChatHub.exe"\r\n'
+            ') else (\r\n'
+            '  start "" "%CHATHUB_UPDATE_DIR%\\runtime\\pythonw.exe" '
+            '"%CHATHUB_UPDATE_DIR%\\app.py"\r\n'
+            ')\r\n',
             encoding="ascii",
         )
         env = os.environ.copy()
         env["CHATHUB_UPDATE_ASSET"] = str(asset_path)
         env["CHATHUB_UPDATE_DIR"] = app_dir
         env["CHATHUB_UPDATE_LOG"] = log
-        env["CHATHUB_UPDATE_RUN"] = run_bat
         creationflags = 0
         for flag in ("DETACHED_PROCESS", "CREATE_NEW_PROCESS_GROUP"):
             creationflags |= getattr(subprocess, flag, 0)

@@ -4,7 +4,7 @@
 в одном окне: изолированные профили, вкладки, уведомления, звонки,
 демонстрация экрана, приватность и изоляция профилей.
 
-Текущая версия: **1.3.9**. Сайт проекта: [wellpopoff.github.io/ChatHub](https://wellpopoff.github.io/ChatHub/).
+Текущая версия: **1.3.10**. Сайт проекта: [wellpopoff.github.io/ChatHub](https://wellpopoff.github.io/ChatHub/).
 
 > Проект не является официальным клиентом Яндекс Телемоста, MAX, Яндекс или
 > VK. Приложение открывает официальные веб-версии сервисов во встроенном
@@ -97,16 +97,17 @@
 | Файл | Платформа | Как установить |
 |---|---|---|
 | `chathub-1.3.8-linux-installer.run` | Linux | `chmod +x` и запустить; мастер установит зависимости и предложит режим |
-| `chathub-1.3.9-windows-installer.exe` | Windows x64 | Запустить мастер: интеграция в систему или portable. Полностью офлайн — Python/PyQt6/кодеки внутри |
-| `chathub-1.3.9-windows.zip` | Windows x64 | Распаковать и запустить `setup_windows.bat` (portable, без скачивания зависимостей) |
+| `chathub-1.3.10-windows-installer.exe` | Windows x64 | Запустить мастер: интеграция в систему или portable. Полностью офлайн — Python/PyQt6/кодеки внутри |
+| `chathub-1.3.10-windows.zip` | Windows x64 | Распаковать и запустить `setup_windows.bat` (portable, без скачивания зависимостей) |
 | `chathub-1.3.7-macos-arm64.dmg` | macOS Apple Silicon | Открыть DMG, перетащить **Chat Hub** в Applications или запустить **Chat Hub Setup** (интеграция/portable) |
 
 Рядом с файлами публикуются контрольные суммы `.sha256`.
 
-> В релизе `v1.3.9` опубликованы Windows-артефакты 1.3.9 с новой иконкой
-> приложения; Linux 1.3.8 доступен в `v1.3.8`, macOS 1.3.7 — в `v1.3.7`
-> (включая legacy-алиас `ChatHub-macOS-arm64.dmg`). Linux- и macOS-сборки
-> 1.3.9 пересобираются на целевых ОС.
+> В релизе `v1.3.10` опубликованы Windows-артефакты 1.3.10 (новая иконка и
+> исправление консольного окна после обновления); Linux 1.3.8 доступен в
+> `v1.3.8`, macOS 1.3.7 — в `v1.3.7` (включая legacy-алиас
+> `ChatHub-macOS-arm64.dmg`). Linux- и macOS-сборки 1.3.10 пересобираются
+> на целевых ОС.
 
 Windows-установщик и portable ZIP **не требуют интернета при установке**:
 внутри уже лежат Python 3.12 embeddable, PyQt6/QtWebEngine 6.7.2 и патч

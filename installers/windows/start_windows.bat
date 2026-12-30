@@ -1,5 +1,5 @@
 @echo off
-setlocal EnableExtensions
+setlocal EnableExtensions EnableDelayedExpansion
 
 rem pushd also works for UNC paths.
 pushd "%~dp0"
@@ -37,6 +37,16 @@ if exist "ChatHub.exe" (
     start "" "ChatHub.exe"
 ) else (
     start "" "runtime\pythonw.exe" "app.py"
+)
+
+rem Old update helper starts this bat via "cmd /K"; close that console
+rem window after launching Chat Hub so it does not stay open.
+set "CHATHUB_CMDLINE=!CMDCMDLINE!"
+echo(!CHATHUB_CMDLINE!| find /i "/K" >nul 2>&1
+if not errorlevel 1 (
+    popd
+    endlocal
+    exit 0
 )
 
 popd

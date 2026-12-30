@@ -658,9 +658,17 @@ class ChatHubWizard(QWizard):
             self.setWindowIcon(QIcon(str(icon_path)))
         pixmap_path = core.assets_dir() / "chathub.png"
         if pixmap_path.exists():
-            self.setPixmap(
-                QWizard.WizardPixmap.LogoPixmap, QPixmap(str(pixmap_path))
-            )
+            pixmap = QPixmap(str(pixmap_path))
+            if not pixmap.isNull():
+                self.setPixmap(
+                    QWizard.WizardPixmap.LogoPixmap,
+                    pixmap.scaled(
+                        96,
+                        96,
+                        Qt.AspectRatioMode.KeepAspectRatio,
+                        Qt.TransformationMode.SmoothTransformation,
+                    ),
+                )
 
         self.setButtonText(QWizard.WizardButton.NextButton, "Далее")
         self.setButtonText(QWizard.WizardButton.BackButton, "Назад")
